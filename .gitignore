@@ -239,3 +239,7 @@ backend/layer/python/
 sample-data/*.local.csv
 demo/preview.*
 demo/sample-genuine.pdf
+
+# Private: video scripts stay local
+docs/demo-script.md
+misc/

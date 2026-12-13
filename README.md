@@ -60,7 +60,7 @@ frontend/     React + Vite app (Frontend)
 sample-data/  made-up CSVs and events for demos
 demo/         genuine / tampered / forged PDFs for the demo, and how they were made
 scripts/      helpers: create issuer, preview cert, build layer, SES verify, make tampered PDF
-docs/         architecture diagram, demo video script
+docs/         architecture diagram
 PLAN.md       the team contract: API, tables, signing flow
 ```
 

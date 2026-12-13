@@ -2,6 +2,8 @@
 
 AWS CodeQuest 2026 · Track 4 "Real Paper" · 13 Dec 2026 · Region **ap-south-1 (Mumbai)**
 
+> **Note:** this is the plan the team wrote at 12:30 on build day. The API, data model and signing sections (§4–§7) still match the code. The timeline, video plan and prompts (§9–§12) are kept as a record of how we worked. The [README](README.md) describes the finished product.
+>
 > This file is the **single source of truth** for the API contract, data model and folder layout. If you need to change the contract, tell the team first, then change this file in the same commit.
 
 ---

@@ -10,7 +10,7 @@ Everything here follows `PLAN.md` (routes §6, tables §4, signing §5). Run all
 | `samconfig.toml` | Deploy settings (stack `realpaper`, ap-south-1, profile `codequest`) and the 3 parameters |
 | `src/common/` | Shared helpers: JSON responses and errors, issuer check, IDs, KMS sign/verify, name normalising, audit writer |
 | `src/handlers/` | One file per Lambda. Each has a `handler` that picks the function by route (e.g. `"POST /verify"`) |
-| `src/certgen/` | **Temporary stub**. Aditya replaces it with the real PDF + email code (same function names) |
+| `src/certgen/` | Certificate PDF with QR code (`pdf.py`) and SES email sender (`mailer.py`), by Aditya |
 | `layer/` | reportlab, built with Linux wheels (step 3) |
 | `tests/test_flow.py` | Full flow against fake AWS (moto): issue, verify all 4 statuses, revoke, audit, offline signature check |
 
@@ -98,9 +98,6 @@ parameter_overrides = "SesFrom=\"realpaper.demo@gmail.com\" VerifyBaseUrl=\"http
 ```
 then `sam build; sam deploy`. `SesFrom` must be verified in SES (ap-south-1). Leave it out and emails show `SKIPPED`.
 
-## 8. When Aditya's certgen arrives
-
-Replace the files in `src\certgen\` with his, keep the function names, then `sam build; sam deploy`.
 
 ## Run the tests locally (optional)
 

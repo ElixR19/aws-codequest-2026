@@ -11,9 +11,9 @@ const ACTIVE_R = 104
 // Glow head size and strength per state
 type GlowState = 'in' | 'out' | 'rest'
 const GLOW: Record<GlowState, { r: number; a: number }> = {
-  in: { r: 150, a: 0.95 },
-  out: { r: 100, a: 0.6 },
-  rest: { r: 111, a: 0.9 },
+  in: { r: 150, a: 0.8 },
+  out: { r: 100, a: 0.36 },
+  rest: { r: 111, a: 0.75 },
 }
 const TRAIL_LIFE = 850 // ms the residue takes to fade
 const TRAIL_MAX = 320
@@ -30,11 +30,11 @@ function makeStamp(): HTMLCanvasElement {
   const g = c.getContext('2d')
   if (g) {
     const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128)
-    gr.addColorStop(0, 'rgba(242, 102, 28, 1)')
-    gr.addColorStop(0.32, 'rgba(242, 102, 28, 0.8)')
-    gr.addColorStop(0.58, 'rgba(242, 102, 28, 0.38)')
-    gr.addColorStop(0.82, 'rgba(242, 102, 28, 0.1)')
-    gr.addColorStop(1, 'rgba(242, 102, 28, 0)')
+    gr.addColorStop(0, 'rgba(255, 132, 64, 1)')
+    gr.addColorStop(0.32, 'rgba(255, 132, 64, 0.8)')
+    gr.addColorStop(0.58, 'rgba(255, 132, 64, 0.38)')
+    gr.addColorStop(0.82, 'rgba(255, 132, 64, 0.1)')
+    gr.addColorStop(1, 'rgba(255, 132, 64, 0)')
     g.fillStyle = gr
     g.fillRect(0, 0, 256, 256)
   }
@@ -76,7 +76,7 @@ export function ProofLens() {
       while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift()
       for (const d of trail) {
         const k = 1 - (now - d.t) / TRAIL_LIFE
-        blob(d.x, d.y, d.r * (0.7 + 0.3 * k), d.a * 0.42 * k * k)
+        blob(d.x, d.y, d.r * (0.7 + 0.3 * k), d.a * 0.3 * k * k)
       }
       blob(head.x, head.y, head.r, head.a)
       ctx.globalAlpha = 1

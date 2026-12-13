@@ -69,16 +69,31 @@ PLAN.md       the team contract: API, tables, signing flow
 Node 22+, Python 3.12, AWS CLI v2, AWS SAM CLI, and an AWS profile `codequest` in `ap-south-1` (`aws login --profile codequest`).
 
 ### Backend (owner: Yuvakshi)
-_TODO: build the reportlab layer, then `sam build` and `sam deploy`. List the stack outputs and how to create an issuer user._
+Full step-by-step guide with a smoke test: [backend/README.md](backend/README.md). The short version, from the repo root:
 
 ```powershell
-# placeholder: fill in as it's built
-pip install --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.12 --implementation cp -t backend/layer/python reportlab
-cd backend; sam build; sam deploy --profile codequest
+# 1. reportlab layer from Linux wheels (Lambda runs Linux)
+.\scripts\build-layer.ps1
+# 2. build and deploy the SAM stack "realpaper"
+cd backend; sam build; sam deploy; cd ..
+# 3. see the outputs (ApiUrl, UserPoolId, UserPoolClientId)
+sam list stack-outputs --stack-name realpaper --profile codequest --region ap-south-1
+# 4. create an issuer account (asks for the password, hidden)
+.\scripts\create-issuer.ps1 -Email demo-issuer@example.com
 ```
 
+Set `VerifyBaseUrl` and `AllowedOrigin` in `backend/samconfig.toml` to the site URL **before** issuing certificates, because the QR code prints that URL. For email, verify the sender with `.\scripts\ses-verify.ps1 -Emails <address>` and set `SesFrom`; without it, certificates are still issued and show email `SKIPPED`.
+
 ### Frontend (owner: Max)
-_TODO: copy `.env.example` to `.env.local`, then `npm install` and `npm run dev`. Add the Amplify Hosting setup._
+```powershell
+cd frontend
+copy .env.example .env.local   # fill in the 4 VITE_* values from the stack outputs
+npm ci
+npm run dev                     # http://localhost:5173
+npm run build                   # production build in frontend/dist
+```
+
+**Hosting:** the live site is an Amplify Hosting app deployed manually. Zip the contents of `frontend/dist`, upload it in the Amplify console (Deploy updates), and keep the SPA rewrite (all non-file paths to `/index.html`, 200) so links like `/verify/RP-…` work. Pushing to GitHub does not redeploy it.
 
 ### Certificate generator (owner: Aditya)
 

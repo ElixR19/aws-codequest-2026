@@ -234,6 +234,8 @@ Base URL: `{VITE_API_URL}`, for example `https://abc123.execute-api.ap-south-1.a
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "recipients must have 1-10 items" } }
 ```
+**Ownership:** an issuer only sees and changes the events they created (`createdBy`). Another issuer's event or certificate answers 404 `NOT_FOUND`, exactly like a missing one.
+
 Codes: `VALIDATION_ERROR` (400), `UNAUTHORIZED` (401, from API GW), `NOT_ISSUER` (403), `NOT_FOUND` (404), `ALREADY_REVOKED` (409), `INTERNAL` (500).
 
 ### Protected (issuer) routes

@@ -20,7 +20,7 @@ def _shape(item):
 
 
 def list_events(event):
-    require_issuer(event)
+    user = require_issuer(event)
     items, kwargs = [], {}
     while True:  # Scan is fine for < 100 events (PLAN §4)
         r = db.events().scan(**kwargs)
@@ -28,6 +28,9 @@ def list_events(event):
         if "LastEvaluatedKey" not in r:
             break
         kwargs["ExclusiveStartKey"] = r["LastEvaluatedKey"]
+    # Each issuer sees only the events they created.
+    mine = user["email"].strip().casefold()
+    items = [i for i in items if str(i.get("createdBy", "")).strip().casefold() == mine]
     items.sort(key=lambda i: i.get("createdAt", ""), reverse=True)
     return ok({"events": [_shape(i) for i in items]})
 

@@ -4,7 +4,7 @@ from botocore.exceptions import ClientError
 
 from common import db
 from common.audit import write_audit
-from common.auth import require_issuer
+from common.auth import owned_cert, require_issuer
 from common.http import ApiError, api, ok, parse_body, path_param
 from common.ids import now_iso
 
@@ -16,6 +16,7 @@ def revoke(event):
     reason = reason.strip() if isinstance(reason, str) else ""
     if not 3 <= len(reason) <= 200:
         raise ApiError("VALIDATION_ERROR", "reason must be 3-200 characters")
+    owned_cert(cert_id, user)  # 404 for a missing certificate or another issuer's
 
     at = now_iso()
     try:

@@ -10,7 +10,7 @@ import boto3
 import certgen
 from common import db
 from common.audit import write_audit
-from common.auth import require_issuer
+from common.auth import owned_event, require_issuer
 from common.http import ApiError, api, log, ok, parse_body, path_param
 from common.ids import EVENT_ID_RE, new_cert_id, now_iso
 from common.names import initials, normalize_name, valid_name
@@ -91,9 +91,7 @@ def issue_certificates(event):
         raise ApiError("VALIDATION_ERROR", "recipients must have 1-10 items")
     send_email = body.get("sendEmail", True) is not False
 
-    ev = db.events().get_item(Key={"eventId": event_id}).get("Item")
-    if not ev:
-        raise ApiError("NOT_FOUND", "event not found")
+    ev = owned_event(event_id, user)  # 404 for a missing event or another issuer's
 
     issued, failed = [], []
     for r in recipients:

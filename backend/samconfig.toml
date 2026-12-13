@@ -18,4 +18,4 @@ confirm_changeset = false
 #  SesFrom       = the SES-verified sender address (leave "" to skip emails)
 #  VerifyBaseUrl = <Amplify URL>/verify   (QR codes bake this in!)
 #  AllowedOrigin = <Amplify URL>          (CORS)
-parameter_overrides = "VerifyBaseUrl=\"https://main.d1jntmrrnxfr7s.amplifyapp.com/verify\" AllowedOrigin=\"https://main.d1jntmrrnxfr7s.amplifyapp.com\" SesFrom=\"adityapronoyroy@gmail.com\""
+parameter_overrides = "VerifyBaseUrl=\"https://main.d1jntmrrnxfr7s.amplifyapp.com/verify\" AllowedOrigin=\"https://main.d1jntmrrnxfr7s.amplifyapp.com\""

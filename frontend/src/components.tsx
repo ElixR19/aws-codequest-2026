@@ -25,15 +25,11 @@ export function TopBar({ right }: { right?: ReactNode }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link to="/" className="brand" aria-label="Real Paper home">
-          {/* A mini certificate: white paper, colour lines, a green verified seal */}
-          <svg className="brand-mark" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="1.5" y="3.5" width="21" height="16" rx="3" fill="#fff" stroke="#111" strokeWidth="1.5"/>
-            <rect x="5" y="7.2" width="9.5" height="2.2" rx="1.1" fill="#1A73FF"/>
-            <rect x="5" y="11.2" width="6.5" height="1.7" rx="0.85" fill="#FF4F8B"/>
-            <rect x="5" y="14.4" width="5" height="1.7" rx="0.85" fill="#FF6A13"/>
-            <path d="M15.3 17.2v5.3l1.7-1.2 1.7 1.2v-5.3z" fill="#FF6A13" stroke="#111" strokeWidth="1" strokeLinejoin="round"/>
-            <circle cx="17" cy="14.6" r="3.5" fill="#6BE45A" stroke="#111" strokeWidth="1.2"/>
-            <path d="M15.4 14.7l1.1 1.1 2.1-2.2" fill="none" stroke="#111" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+          {/* A printer's registration mark */}
+          <svg className="brand-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+            <circle cx="11" cy="11" r="6" />
+            <path d="M11 1v20M1 11h20" />
+            <circle cx="11" cy="11" r="2" fill="currentColor" stroke="none" />
           </svg>
           Real Paper
         </Link>

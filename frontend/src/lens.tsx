@@ -13,9 +13,9 @@ const ACTIVE_R = 104
 // Glow head size and strength per state
 type GlowState = 'in' | 'out' | 'rest'
 const GLOW: Record<GlowState, { r: number; a: number }> = {
-  in: { r: 150, a: 0.8 },
-  out: { r: 100, a: 0.36 },
-  rest: { r: 111, a: 0.75 },
+  in: { r: 140, a: 0.42 },
+  out: { r: 96, a: 0.2 },
+  rest: { r: 104, a: 0.28 },
 }
 const TRAIL_LIFE = 850 // ms the residue takes to fade
 const TRAIL_MAX = 320
@@ -25,7 +25,7 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
 interface Dot { x: number; y: number; r: number; a: number; t: number }
 
-const ORANGE = 'rgb(255, 132, 64)'
+const SMUDGE = 'rgb(128, 127, 121)' // soft grey, multiplied onto the paper
 const CHUNK = 5 // trail points per stroke segment
 // Points further apart than this belong to separate strokes (never bridge a jump with a beam).
 const GAP = 48
@@ -65,8 +65,8 @@ export function ProofLens() {
     const draw = (now: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift()
-      ctx.strokeStyle = ORANGE
-      ctx.fillStyle = ORANGE
+      ctx.strokeStyle = SMUDGE
+      ctx.fillStyle = SMUDGE
       ctx.lineJoin = 'round'
       ctx.lineCap = 'butt'
       // The head joins the trail only while it follows the cursor; gliding back to rest leaves no line.
@@ -249,7 +249,7 @@ export function ProofLens() {
         </div>
         <div className="lp-bottom">
           <div className="lp-sign">
-            <svg width="86" height="26" viewBox="0 0 86 26" fill="none" stroke="#111" strokeWidth="1.6" strokeLinecap="round">
+            <svg width="86" height="26" viewBox="0 0 86 26" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
               <path d="M3 19c6-12 10-15 12-9s-3 11 2 8 8-14 12-10-2 10 3 9 6-9 10-8 3 7 8 6 8-5 12-6 9 1 18-1" />
             </svg>
             <span>Event lead</span>
@@ -275,7 +275,7 @@ export function ProofLens() {
             <span className="mono lp-accent">ECDSA P-256 · AWS KMS</span>
             <span>signature valid · key never leaves AWS</span>
           </div>
-          <Tile color="green" glyph="check" size={54} />
+          <Tile color="purple" glyph="check" size={50} />
         </div>
       </div>
     </div>

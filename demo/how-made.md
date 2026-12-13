@@ -8,6 +8,14 @@ All names, IDs and addresses here are made up.
 | `tampered.pdf` | `genuine.pdf` with the holder's name changed, as a PDF editor would do it | **Modified** (red), reason `FILE_HASH_MISMATCH` | The ID and QR are real, so the record is found, but the bytes no longer match the signed hash |
 | `forged.pdf` | A convincing certificate made with our own layout, for an ID we never issued (`RP-ZXQW7HNM`) | **Not found** (grey) | No record and no signature exist for that ID or hash |
 
+## The current set (13 Dec 2026)
+
+- `genuine.pdf`: **RP-YZSVHP9C**, Ananya Rao, event *HackFest 2026 Participation* (KIIT Coding Club), issued on the live stack with the other 9 people in `sample-data/members.csv`. Its QR opens `https://main.d1jntmrrnxfr7s.amplifyapp.com/verify/RP-YZSVHP9C`.
+- `tampered.pdf`: the same file with the name changed to Ankita Rao.
+- `forged.pdf`: Kabir Malhotra, **RP-ZXQW7HNM** (never issued).
+
+Checked against the live API: Genuine (file checked), Modified (`FILE_HASH_MISMATCH`), Not found.
+
 ## How to make them (after the Amplify URL is final)
 
 ```powershell

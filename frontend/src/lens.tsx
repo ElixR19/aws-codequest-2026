@@ -23,23 +23,8 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
 interface Dot { x: number; y: number; r: number; a: number; t: number }
 
-// Soft orange blob drawn once, then stamped along the cursor path.
-function makeStamp(): HTMLCanvasElement {
-  const c = document.createElement('canvas')
-  c.width = c.height = 256
-  const g = c.getContext('2d')
-  if (g) {
-    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128)
-    gr.addColorStop(0, 'rgba(255, 132, 64, 1)')
-    gr.addColorStop(0.32, 'rgba(255, 132, 64, 0.8)')
-    gr.addColorStop(0.58, 'rgba(255, 132, 64, 0.38)')
-    gr.addColorStop(0.82, 'rgba(255, 132, 64, 0.1)')
-    gr.addColorStop(1, 'rgba(255, 132, 64, 0)')
-    g.fillStyle = gr
-    g.fillRect(0, 0, 256, 256)
-  }
-  return c
-}
+const ORANGE = 'rgb(255, 132, 64)'
+const CHUNK = 5 // trail points per stroke segment
 
 export function ProofLens() {
   const ref = useRef<HTMLDivElement>(null)
@@ -51,7 +36,6 @@ export function ProofLens() {
     const ctx = canvas?.getContext('2d')
     if (!el || !canvas || !ctx) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const stamp = makeStamp()
     // Lens circle in fractions of the certificate; glow head and trail in viewport pixels.
     const lens = { ...REST, r: REST_R }
     const lensT = { ...lens }
@@ -67,18 +51,30 @@ export function ProofLens() {
       canvas.width = window.innerWidth
       canvas.height = window.innerHeight
     }
-    const blob = (x: number, y: number, r: number, a: number) => {
-      ctx.globalAlpha = a
-      ctx.drawImage(stamp, x - r, y - r, r * 2, r * 2)
-    }
+    // Solid shapes only; one CSS blur on the canvas softens everything (no stacked gradient edges, no rings).
     const draw = (now: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift()
-      for (const d of trail) {
-        const k = 1 - (now - d.t) / TRAIL_LIFE
-        blob(d.x, d.y, d.r * (0.7 + 0.3 * k), d.a * 0.3 * k * k)
+      ctx.strokeStyle = ORANGE
+      ctx.fillStyle = ORANGE
+      ctx.lineJoin = 'round'
+      ctx.lineCap = 'butt'
+      const pts = [...trail, { x: head.x, y: head.y, r: head.r, a: head.a, t: now }]
+      for (let i = 0; i + 1 < pts.length; i += CHUNK) {
+        const seg = pts.slice(i, Math.min(i + CHUNK + 1, pts.length))
+        const mid = seg[Math.floor(seg.length / 2)]
+        const k = Math.max(0, 1 - (now - mid.t) / TRAIL_LIFE)
+        ctx.globalAlpha = mid.a * 0.7 * k
+        ctx.lineWidth = mid.r * 1.05 * (0.45 + 0.55 * k)
+        ctx.beginPath()
+        ctx.moveTo(seg[0].x, seg[0].y)
+        for (let j = 1; j < seg.length; j++) ctx.lineTo(seg[j].x, seg[j].y)
+        ctx.stroke()
       }
-      blob(head.x, head.y, head.r, head.a)
+      ctx.globalAlpha = head.a
+      ctx.beginPath()
+      ctx.arc(head.x, head.y, head.r * 0.58, 0, Math.PI * 2)
+      ctx.fill()
       ctx.globalAlpha = 1
     }
     const paintLens = () => {

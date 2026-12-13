@@ -71,8 +71,9 @@ code, .mono { font-family: var(--mono); }
 .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
 .brand:hover { color: var(--ink); }
-.brand svg { transition: transform 0.6s var(--ease); }
-.brand:hover svg { transform: rotate(90deg); }
+.brand-mark { display: grid; grid-template-columns: repeat(2, 11px); grid-template-rows: repeat(2, 11px); gap: 2px; transition: transform 0.6s var(--ease); }
+.brand-mark i { border-radius: 3px; }
+.brand:hover .brand-mark { transform: rotate(90deg); }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .container { max-width: 1200px; margin: 0 auto; padding: 8px 20px 64px; }
 .narrow { max-width: 600px; margin: 0 auto; padding: 24px 16px 64px; }
@@ -251,12 +252,16 @@ tr.row-bad td { background: #fdeef3; }
 .lens-layer { position: absolute; inset: 0; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
 .lens-paper { background: #fbfbf9; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.04); color: var(--ink); }
 .lens-paper::before { content: ''; position: absolute; inset: 9px; border: 1px solid #e8e2d6; border-radius: 13px; pointer-events: none; }
-.lens-glow {
-  position: absolute; left: var(--lx); top: var(--ly); width: calc(var(--lr) * 2 + 90px); aspect-ratio: 1;
-  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+/* Cursor glow: follows the cursor page-wide; full inside the certificate, softer outside */
+.cursor-glow {
+  position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none;
+  width: 300px; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle, rgba(226, 98, 43, 0.95) 0%, rgba(226, 98, 43, 0.55) 38%, rgba(226, 98, 43, 0) 70%);
-  filter: blur(4px);
+  mix-blend-mode: multiply; will-change: transform;
+  transition: width 0.6s var(--ease), opacity 0.6s var(--ease);
 }
+.cursor-glow[data-state='rest'] { width: 222px; }
+.cursor-glow[data-state='out'] { width: 240px; opacity: 0.38; }
 .lens-xray { background: #121212; color: #f2f2ee; clip-path: circle(var(--lr) at var(--lx) var(--ly)); }
 .lens-xray .lp-accent { color: var(--accent); }
 .lp-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; position: relative; }

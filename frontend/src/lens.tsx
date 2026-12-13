@@ -1,70 +1,115 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Tile } from './tiles'
 
 // A cursor-following lens over a sample certificate. Inside the lens you see the
 // signed proof behind the paper. Sample data is made up.
 
-const REST = { x: 0.3, y: 0.5, r: 66 }
+const REST = { x: 0.3, y: 0.5 }
+const REST_R = 66
 const ACTIVE_R = 104
 // 5 x 5 QR-like pattern; 0 = empty cell
 const QR = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0]
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
 export function ProofLens() {
   const ref = useRef<HTMLDivElement>(null)
+  const glowRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    const glow = glowRef.current
+    if (!el || !glow) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const cur = { ...REST }
-    const target = { ...REST }
+    // Lens circle in fractions of the certificate; glow in viewport pixels.
+    const lens = { ...REST, r: REST_R }
+    const lensT = { ...lens }
+    const g = { x: 0, y: 0 }
+    const gT = { x: 0, y: 0 }
+    let pointer: { x: number; y: number } | null = null
     let raf = 0
 
     const paint = () => {
-      el.style.setProperty('--lx', `${cur.x * 100}%`)
-      el.style.setProperty('--ly', `${cur.y * 100}%`)
-      el.style.setProperty('--lr', `${cur.r}px`)
+      el.style.setProperty('--lx', `${lens.x * 100}%`)
+      el.style.setProperty('--ly', `${lens.y * 100}%`)
+      el.style.setProperty('--lr', `${lens.r}px`)
+      glow.style.transform = `translate3d(${g.x}px, ${g.y}px, 0) translate(-50%, -50%)`
     }
     const tick = () => {
-      cur.x += (target.x - cur.x) * 0.14
-      cur.y += (target.y - cur.y) * 0.14
-      cur.r += (target.r - cur.r) * 0.12
+      lens.x += (lensT.x - lens.x) * 0.14
+      lens.y += (lensT.y - lens.y) * 0.14
+      lens.r += (lensT.r - lens.r) * 0.12
+      g.x += (gT.x - g.x) * 0.16
+      g.y += (gT.y - g.y) * 0.16
       paint()
-      const left = Math.abs(target.x - cur.x) + Math.abs(target.y - cur.y) + Math.abs(target.r - cur.r) / 100
+      const left =
+        Math.abs(lensT.x - lens.x) + Math.abs(lensT.y - lens.y) + Math.abs(lensT.r - lens.r) / 100 +
+        (Math.abs(gT.x - g.x) + Math.abs(gT.y - g.y)) / 500
       raf = left > 0.0008 ? requestAnimationFrame(tick) : 0
     }
     const go = () => {
       if (reduce) {
-        Object.assign(cur, target)
+        Object.assign(lens, lensT)
+        Object.assign(g, gT)
         paint()
       } else if (!raf) {
         raf = requestAnimationFrame(tick)
       }
     }
-    const onMove = (e: PointerEvent) => {
+    // Inside the certificate: the full lens. Outside: the lens closes and a softer glow keeps following the cursor.
+    const aim = (snapGlow: boolean) => {
       const b = el.getBoundingClientRect()
-      target.x = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width))
-      target.y = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height))
-      target.r = ACTIVE_R
-      go()
-    }
-    const onLeave = () => {
-      Object.assign(target, REST)
+      let state = 'rest'
+      if (pointer) {
+        const rx = (pointer.x - b.left) / b.width
+        const ry = (pointer.y - b.top) / b.height
+        const inside = rx >= 0 && rx <= 1 && ry >= 0 && ry <= 1
+        state = inside ? 'in' : 'out'
+        lensT.x = clamp01(rx)
+        lensT.y = clamp01(ry)
+        lensT.r = inside ? ACTIVE_R : 0
+        gT.x = pointer.x
+        gT.y = pointer.y
+      } else {
+        Object.assign(lensT, REST, { r: REST_R })
+        gT.x = b.left + REST.x * b.width
+        gT.y = b.top + REST.y * b.height
+      }
+      glow.dataset.state = state
+      if (snapGlow) Object.assign(g, gT)
       go()
     }
 
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
+      pointer = { x: e.clientX, y: e.clientY }
+      aim(false)
+    }
+    const onLeavePage = () => {
+      pointer = null
+      aim(false)
+    }
+    const onScroll = () => aim(!pointer)
+
+    aim(true)
     paint()
-    el.addEventListener('pointermove', onMove)
-    el.addEventListener('pointerleave', onLeave)
+    const root = document.documentElement
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    root.addEventListener('mouseleave', onLeavePage)
     return () => {
-      el.removeEventListener('pointermove', onMove)
-      el.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      root.removeEventListener('mouseleave', onLeavePage)
       cancelAnimationFrame(raf)
     }
   }, [])
 
   return (
     <div className="lens" ref={ref} role="img" aria-label="Sample certificate. Under the lens: its SHA-256 fingerprint and AWS KMS signature, holder shown by initials only.">
+      {createPortal(<div className="cursor-glow" ref={glowRef} aria-hidden="true" />, document.body)}
       <div className="lens-layer lens-paper" aria-hidden="true">
         <div className="lp-top">
           <span>KIIT Coding Club</span>
@@ -87,8 +132,6 @@ export function ProofLens() {
           </div>
         </div>
       </div>
-
-      <div className="lens-glow" aria-hidden="true" />
 
       <div className="lens-layer lens-xray" aria-hidden="true">
         <div className="lp-top">

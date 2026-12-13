@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Live app** | _TODO (Max): Amplify URL_ |
-| **Verify page** | _TODO: `<amplify-url>/verify`_ |
+| **Live app** | https://main.d1jntmrrnxfr7s.amplifyapp.com |
+| **Verify page** | https://main.d1jntmrrnxfr7s.amplifyapp.com/verify |
 | **Demo video** | _TODO (Aditya)_ |
 | **AWS video** | _TODO (Yuvakshi)_ |
 | **Test login** | Given in the submission form only (never committed) |
@@ -100,14 +100,16 @@ The tests rasterise the page and decode the QR the way a phone would, check that
 
 **Email (SES sandbox):** `scripts\ses-verify.ps1 -Emails a@x.com, b@y.com` sends AWS verification links, and `scripts/send_test_email.py` sends one real certificate through the production code path.
 
+**Live end-to-end check:** `python scripts/live_check.py --email <issuer>` signs in and checks every status against the deployed API in under a minute.
+
 **Demo files:** `scripts/make_tampered.py` makes `demo/tampered.pdf` (the name changed in a genuine file, so **Modified**) and `demo/forged.pdf` (an ID that was never issued, so **Not found**). See [demo/how-made.md](demo/how-made.md).
 
 ## Verify a signature yourself
 
-_TODO: finalise once `/public-key` is live._
+The public key is live at https://nb88u4lry6.execute-api.ap-south-1.amazonaws.com/public-key. Copy `signedPayload` and `signatureB64` from **Technical details** on any verify result.
 
 ```bash
-curl -s <api>/public-key | jq -r .pem > realpaper.pem
+curl -s https://nb88u4lry6.execute-api.ap-south-1.amazonaws.com/public-key | jq -r .pem > realpaper.pem
 printf '%s' "<signedPayload from the verify page>" > payload.txt
 echo "<signatureB64>" | base64 -d > sig.der
 openssl dgst -sha256 -verify realpaper.pem -signature sig.der payload.txt   # Verified OK

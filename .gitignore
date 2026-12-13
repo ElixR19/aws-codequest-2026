@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- Project additions: Node, SAM, keys, OS files ---
+node_modules/
+dist/
+build/
+.aws-sam/
+samconfig.toml.bak
+*.pem
+*.log
+.env.*
+.DS_Store
+Thumbs.db

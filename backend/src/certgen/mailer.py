@@ -12,6 +12,7 @@ from __future__ import annotations
 import html
 import logging
 import re
+import time
 from email.message import EmailMessage
 from email.utils import formataddr
 
@@ -22,6 +23,12 @@ FAILED = "FAILED"
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _ses_client = None
+
+# The SES sandbox allows 1 message/second. IssueFn sends up to 10 in a row, so a throttled
+# send is retried twice with a short pause instead of being marked FAILED straight away.
+_THROTTLE_CODES = {"Throttling", "ThrottlingException", "TooManyRequestsException"}
+_RETRIES = 2
+_sleep = time.sleep  # patched in tests
 
 
 def _client():
@@ -104,8 +111,18 @@ def send_certificate_email(*, to_email: str, recipient_name: str, event_name: st
         msg = build_message(to_email=to_email, recipient_name=recipient_name, event_name=event_name,
                             cert_id=cert_id, verify_url=verify_url, pdf_bytes=pdf_bytes, sender=sender)
         client = ses_client or _client()
-        resp = client.send_raw_email(Source=sender, Destinations=[to_email],
-                                     RawMessage={"Data": msg.as_bytes()})
+        raw = msg.as_bytes()
+        for attempt in range(_RETRIES + 1):
+            try:
+                resp = client.send_raw_email(Source=sender, Destinations=[to_email],
+                                             RawMessage={"Data": raw})
+                break
+            except Exception as exc:  # noqa: BLE001
+                err = getattr(exc, "response", {}).get("Error", {})
+                throttled = err.get("Code") in _THROTTLE_CODES or "sending rate" in err.get("Message", "")
+                if not throttled or attempt == _RETRIES:
+                    raise
+                _sleep(1.1 * (attempt + 1))
         log.info("email sent for %s (MessageId %s)", cert_id, resp.get("MessageId"))
         return SENT
     except Exception as exc:  # noqa: BLE001 - contract: never raise

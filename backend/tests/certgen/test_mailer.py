@@ -141,10 +141,36 @@ def test_sandbox_rejection_returns_failed(ses, mail_kwargs):
     assert send_certificate_email(**mail_kwargs, ses_client=client) == "FAILED"
 
 
-def test_throttling_returns_failed(ses, mail_kwargs):
+@pytest.fixture
+def no_sleep(monkeypatch):
+    pauses = []
+    monkeypatch.setattr(mailer, "_sleep", pauses.append)
+    return pauses
+
+
+def test_throttling_is_retried_then_sent(ses, mail_kwargs, no_sleep):
     client, stub = ses
-    stub.add_client_error("send_raw_email", service_error_code="Throttling", http_status_code=400)
+    stub.add_client_error("send_raw_email", service_error_code="Throttling",
+                          service_message="Maximum sending rate exceeded.", http_status_code=400)
+    stub.add_response("send_raw_email", {"MessageId": "m"})
+    assert send_certificate_email(**mail_kwargs, ses_client=client) == "SENT"
+    assert no_sleep == [1.1]
+
+
+def test_persistent_throttling_returns_failed(ses, mail_kwargs, no_sleep):
+    client, stub = ses
+    for _ in range(3):
+        stub.add_client_error("send_raw_email", service_error_code="Throttling", http_status_code=400)
     assert send_certificate_email(**mail_kwargs, ses_client=client) == "FAILED"
+    stub.assert_no_pending_responses()
+    assert len(no_sleep) == 2
+
+
+def test_rejection_is_not_retried(ses, mail_kwargs, no_sleep):
+    client, stub = ses
+    stub.add_client_error("send_raw_email", service_error_code="MessageRejected", http_status_code=400)
+    assert send_certificate_email(**mail_kwargs, ses_client=client) == "FAILED"
+    assert no_sleep == []
 
 
 def test_any_exception_returns_failed(mail_kwargs):

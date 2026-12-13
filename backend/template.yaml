@@ -169,6 +169,14 @@ Resources:
       DefaultRouteSettings:
         ThrottlingRateLimit: 10
         ThrottlingBurstLimit: 20
+      # The account runs at most 10 Lambdas at once, shared by every function.
+      # Public routes get a lower limit so a flood of verify calls is answered with 429
+      # by API Gateway before it can use up that capacity and break issuing.
+      RouteSettings:
+        "GET /verify/{certId}": { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 8 }
+        "POST /verify": { ThrottlingRateLimit: 5, ThrottlingBurstLimit: 8 }
+        "POST /verify/{certId}/name-check": { ThrottlingRateLimit: 3, ThrottlingBurstLimit: 5 }
+        "GET /public-key": { ThrottlingRateLimit: 3, ThrottlingBurstLimit: 5 }
       CorsConfiguration:
         AllowOrigins:
           - !Ref AllowedOrigin

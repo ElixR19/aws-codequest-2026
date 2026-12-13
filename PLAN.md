@@ -289,7 +289,7 @@ Validation: name 2–60 chars (letters, spaces, `.'-`), email optional but must 
 ```
 Newest first, maximum 200 entries.
 
-### Public routes (no auth; throttled at 10 req/s, burst 20)
+### Public routes (no auth; throttled per route: verify 5 req/s burst 8, name-check and public-key 3 req/s burst 5)
 
 **`GET /verify/{certId}`**: used for a QR scan before any file is dropped.
 **`POST /verify`**

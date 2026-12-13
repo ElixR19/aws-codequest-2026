@@ -3,13 +3,19 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { getMe, type Me } from './lib/auth'
 import { formatDate, formatDateTime } from './lib/format'
 import type { VerifyResult } from './lib/types'
+import { Tile, type Glyph, type TileColor } from './tiles'
 
-export function ShieldIcon({ size = 26, color = '#1E40AF' }: { size?: number; color?: string }) {
+const STATUS_TILE: Record<VerifyResult['status'], { color: TileColor; glyph: Glyph }> = {
+  GENUINE: { color: 'green', glyph: 'check' },
+  MODIFIED: { color: 'orange', glyph: 'split' },
+  REVOKED: { color: 'pink', glyph: 'slash' },
+  NOT_FOUND: { color: 'purple', glyph: 'ring' },
+}
+
+export function ArrowIcon() {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
-      <path d="M9 12l2 2 4-4" />
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 17L17 7M9 7h8v8" />
     </svg>
   )
 }
@@ -19,7 +25,9 @@ export function TopBar({ right }: { right?: ReactNode }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link to="/" className="brand" aria-label="Real Paper home">
-          <ShieldIcon />
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#E2622B" d="M12 1.5c.6 6.8 3.7 9.9 10.5 10.5-6.8.6-9.9 3.7-10.5 10.5-.6-6.8-3.7-9.9-10.5-10.5C8.3 11.4 11.4 8.3 12 1.5z" />
+          </svg>
           Real Paper
         </Link>
         <div className="topbar-right">{right}</div>
@@ -67,29 +75,6 @@ export function RequireAuth({ children }: { children: (me: Me) => ReactNode }) {
 
 /* ---------- Status card ---------- */
 
-const ICONS: Record<VerifyResult['status'], ReactNode> = {
-  GENUINE: (
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" />
-    </svg>
-  ),
-  MODIFIED: (
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 4l9 16H3z" /><path d="M12 10v4" /><path d="M12 17h.01" />
-    </svg>
-  ),
-  REVOKED: (
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B45309" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" /><path d="M6 6l12 12" />
-    </svg>
-  ),
-  NOT_FOUND: (
-    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5" /><path d="M12 17h.01" />
-    </svg>
-  ),
-}
-
 const TITLES: Record<VerifyResult['status'], string> = {
   GENUINE: 'Genuine',
   MODIFIED: 'Modified',
@@ -123,12 +108,15 @@ function statusLine(r: VerifyResult): { line: string; sub?: string } {
 
 export function StatusCard({ result }: { result: VerifyResult }) {
   const { line, sub } = statusLine(result)
+  const tile = STATUS_TILE[result.status]
   return (
     <section className={`status status-${result.status}`} aria-live="polite">
-      <div className="status-icon">{ICONS[result.status]}</div>
-      <p className="status-title">{TITLES[result.status]}</p>
-      <p className="status-line">{line}</p>
-      {sub && <p className="status-sub">{sub}</p>}
+      <Tile color={tile.color} glyph={tile.glyph} size={76} />
+      <div className="status-body">
+        <p className="status-title">{TITLES[result.status]}</p>
+        <p className="status-line">{line}</p>
+        {sub && <p className="status-sub">{sub}</p>}
+      </div>
     </section>
   )
 }
@@ -140,7 +128,7 @@ export function CertBadge({ status }: { status: string }) {
 }
 
 export function EmailStatus({ status }: { status: string }) {
-  if (status === 'SENT') return <span className="small" style={{ color: '#166534' }}>Sent</span>
+  if (status === 'SENT') return <span className="small ok-text">Sent</span>
   if (status === 'FAILED') return <span className="small muted">Email not sent (SES sandbox)</span>
   if (status === 'SKIPPED') return <span className="small muted">Not emailed</span>
   return <span className="small muted">{status}</span>

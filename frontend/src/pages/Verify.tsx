@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { CERT_ID_RE, cleanCertId, findCertId, isPdf, sha256Hex } from '../lib/hash'
 import { errorMessage, formatDate, formatDateTime } from '../lib/format'
 import type { VerifyResult } from '../lib/types'
+import { Tile } from '../tiles'
 
 const MAX_BYTES = 20 * 1024 * 1024
 
@@ -123,8 +124,8 @@ export default function Verify() {
               )}
             </dl>
             {result.signature?.valid && (
-              <p className="row small" style={{ color: '#166534', gap: 8 }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <p className="row small ok-text" style={{ gap: 8 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
                 </svg>
                 Record signature verified with AWS KMS
@@ -199,10 +200,7 @@ function DropZone({ onFile, busy, title }: { onFile: (f: File) => void; busy: bo
       onDragLeave={() => setOver(false)}
       onDrop={onDrop}
     >
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" />
-        <path d="M12 17v-6" /><path d="M9.5 13.5L12 11l2.5 2.5" />
-      </svg>
+      <Tile color="blue" glyph="doc" size={48} />
       <p style={{ fontWeight: 500 }}>{title}</p>
       <p className="small muted" style={{ maxWidth: 360 }}>
         Drop the file here or choose it. We compare its fingerprint with the signed record.
@@ -267,8 +265,8 @@ function NameCheck({ certId }: { certId: string }) {
         />
         <button className="btn btn-primary" disabled={state === 'busy'}>{state === 'busy' ? 'Checking…' : 'Check'}</button>
       </div>
-      {state === 'yes' && <p className="small" style={{ color: '#166534', fontWeight: 500 }}>Name matches this certificate</p>}
-      {state === 'no' && <p className="small" style={{ color: '#991B1B', fontWeight: 500 }}>Name does not match</p>}
+      {state === 'yes' && <p className="small ok-text" style={{ fontWeight: 500 }}>Name matches this certificate</p>}
+      {state === 'no' && <p className="small bad-text" style={{ fontWeight: 500 }}>Name does not match</p>}
       {err && <p className="field-error">{err}</p>}
       <p className="tiny muted">We only answer yes or no. The full name is never shown.</p>
     </form>

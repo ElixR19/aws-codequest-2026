@@ -8,8 +8,7 @@ Built in one day (13 Dec 2026) by a team of three. The team contract (API, table
 |---|---|
 | **Live app** | https://main.d1jntmrrnxfr7s.amplifyapp.com |
 | **Verify page** | https://main.d1jntmrrnxfr7s.amplifyapp.com/verify |
-| **Demo video** | _TODO (Aditya)_ |
-| **AWS video** | _TODO (Yuvakshi)_ |
+| **Demo video** | https://drive.google.com/file/d/1cm3c9dpi_3FOwTP_sEZGeFuea3sfqw3E/view?usp=sharing |
 | **Test login** | Given in the submission form only (never committed) |
 
 ---
@@ -96,7 +95,7 @@ sam list stack-outputs --stack-name realpaper --profile codequest --region ap-so
 
 Set `VerifyBaseUrl` and `AllowedOrigin` in `backend/samconfig.toml` to the site URL **before** issuing certificates, because the QR code prints that URL. For email, verify the sender with `.\scripts\ses-verify.ps1 -Emails <address>` and set `SesFrom`; without it, certificates are still issued and show email `SKIPPED`.
 
-### Frontend (owner: Max)
+### Frontend (owner: Manish)
 ```powershell
 cd frontend
 copy .env.example .env.local   # fill in the 4 VITE_* values from the stack outputs
@@ -161,8 +160,8 @@ React (Vite), Python 3.12, reportlab, AWS SAM, aws-amplify (JS auth library). AI
 
 | Name | Role |
 |---|---|
-| Yuvakshi | Backend / AWS: SAM stack, Cognito, API Gateway, KMS signing, DynamoDB, S3, all seven Lambdas, AWS video |
-| Max | Frontend: React app, issuer dashboard, CSV upload, verify page, theme |
+| Yuvakshi | Backend / AWS: SAM stack, Cognito, API Gateway, KMS signing, DynamoDB, S3, all seven Lambdas |
+| Manish | Frontend: React app, issuer dashboard, CSV upload, verify page, theme |
 | Aditya | Certificate PDF + QR generator, SES email, Lambda layer, demo PDFs, live checks, backend hardening (issuer ownership, throttling), diagram, docs, demo video |
 
 ## Changelog

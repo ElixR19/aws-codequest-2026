@@ -25,9 +25,12 @@ export function TopBar({ right }: { right?: ReactNode }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link to="/" className="brand" aria-label="Real Paper home">
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#E2622B" d="M12 1.5c.6 6.8 3.7 9.9 10.5 10.5-6.8.6-9.9 3.7-10.5 10.5-.6-6.8-3.7-9.9-10.5-10.5C8.3 11.4 11.4 8.3 12 1.5z" />
-          </svg>
+          <span className="brand-mark" aria-hidden="true">
+            <i style={{ background: '#FF4F8B' }} />
+            <i style={{ background: '#FF6A13' }} />
+            <i style={{ background: '#1A73FF' }} />
+            <i style={{ background: '#6BE45A' }} />
+          </span>
           Real Paper
         </Link>
         <div className="topbar-right">{right}</div>

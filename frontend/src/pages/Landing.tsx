@@ -6,28 +6,9 @@ import { ProofLens } from '../lens'
 import { Tile, type Glyph, type TileColor } from '../tiles'
 
 const STEPS = [
-  {
-    n: '01',
-    title: 'Issuer signs',
-    text: 'A trusted organiser uploads a CSV. Each certificate gets an ID, a QR code and a signature from a key in AWS KMS that never leaves AWS.',
-  },
-  {
-    n: '02',
-    title: 'Anyone checks',
-    text: "A recruiter scans the QR. The PDF's fingerprint is computed in the browser and compared with the signed record.",
-  },
-  {
-    n: '03',
-    title: "Only what's needed",
-    text: "The check shows the event, date, issuer and the holder's initials. Never an email address or full name.",
-  },
-]
-
-const NUMBERS = [
-  { value: '1 s', label: 'To check a certificate' },
-  { value: 'P-256', label: 'ECDSA key held in AWS KMS' },
-  { value: '0', label: 'Emails or full names shown' },
-  { value: '4', label: 'Possible answers' },
+  { n: '01', title: 'Issuer signs', text: 'Signed with AWS KMS' },
+  { n: '02', title: 'Anyone checks', text: 'Scan the QR or drop the PDF' },
+  { n: '03', title: 'Stays private', text: 'Initials only, no emails' },
 ]
 
 export default function Landing() {
@@ -52,7 +33,7 @@ export default function Landing() {
   return (
     <>
       <TopBar right={<Link className="btn btn-sm" to="/login">Issuer sign in</Link>} />
-      <main className="container stack" style={{ gap: 56 }}>
+      <main className="container stack" style={{ gap: 64 }}>
         <section className="hero">
           <div className="hero-copy">
             <h1>
@@ -60,11 +41,7 @@ export default function Landing() {
               <br />
               Paper
             </h1>
-            <p className="byline">Is this certificate real? Know in one second.</p>
-            <p className="lead">
-              Scan the QR code or drop the PDF. Real Paper checks it against a record the issuer signed, and tells you if
-              it was changed or withdrawn.
-            </p>
+            <p className="byline">Is this certificate real?</p>
             <form className="hero-form" onSubmit={submit}>
               <label htmlFor="hero-id" className="sr-only">Certificate ID</label>
               <input
@@ -83,73 +60,44 @@ export default function Landing() {
               </button>
             </form>
             {err && <p className="field-error">{err}</p>}
-            <p className="small muted">No sign-up. Your PDF is checked on your device and never uploaded.</p>
+            <p className="tiny muted">Checked on your device. Nothing uploaded.</p>
           </div>
           <div className="hero-side">
             <ProofLens />
-            <p className="lens-hint">Move over the certificate to see the proof under it</p>
           </div>
         </section>
 
-        <section aria-label="What the check can say">
-          <div className="section-head">
-            <p className="eyebrow">Four possible answers</p>
-          </div>
-          <div className="verdicts">
-            <Verdict n={1} color="green" glyph="check" title="Genuine" text="Matches the signed record" />
-            <Verdict n={2} color="orange" glyph="split" title="Modified" text="The file was changed" />
-            <Verdict n={3} color="pink" glyph="slash" title="Revoked" text="Withdrawn by the issuer" />
-            <Verdict n={4} color="purple" glyph="ring" title="Not found" text="Never issued" />
-          </div>
+        <section className="verdicts" aria-label="Possible results">
+          <Verdict n={1} color="green" glyph="check" title="Genuine" />
+          <Verdict n={2} color="orange" glyph="split" title="Modified" />
+          <Verdict n={3} color="pink" glyph="slash" title="Revoked" />
+          <Verdict n={4} color="purple" glyph="ring" title="Not found" />
         </section>
 
-        <section aria-label="How it works">
-          <div className="section-head">
-            <p className="eyebrow">How it works</p>
-            <h2>Signed once. Checked by anyone.</h2>
-          </div>
-          <div className="rows">
-            {STEPS.map((s) => (
-              <div className="svc-row" key={s.n}>
-                <span className="svc-n">{s.n}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <span className="arrow-dot"><ArrowIcon /></span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="numbers" aria-label="By the numbers">
-          <p className="eyebrow">By the numbers</p>
-          <h2>Proof in the record, not the paper.</h2>
-          <div className="numbers-grid">
-            {NUMBERS.map((n) => (
-              <div key={n.label}>
-                <strong>{n.value}</strong>
-                <span>{n.label}</span>
-              </div>
-            ))}
-          </div>
+        <section className="rows" aria-label="How it works">
+          {STEPS.map((s) => (
+            <div className="svc-row" key={s.n}>
+              <span className="svc-n">{s.n}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <span className="arrow-dot"><ArrowIcon /></span>
+            </div>
+          ))}
         </section>
 
         <footer className="footer-line">
           <span>Real Paper · AWS CodeQuest 2026</span>
-          <span>Lambda · API Gateway · DynamoDB · KMS · S3 · Cognito · SES · Amplify</span>
         </footer>
       </main>
     </>
   )
 }
 
-function Verdict({ n, color, glyph, title, text }: { n: number; color: TileColor; glyph: Glyph; title: string; text: string }) {
+function Verdict({ n, color, glyph, title }: { n: number; color: TileColor; glyph: Glyph; title: string }) {
   return (
     <div className="verdict" data-n={n}>
       <Tile color={color} glyph={glyph} size={44} />
-      <div>
-        <p className="verdict-title">{title}</p>
-        <p className="small muted">{text}</p>
-      </div>
+      <p className="verdict-title">{title}</p>
     </div>
   )
 }

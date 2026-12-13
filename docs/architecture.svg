@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="850" viewBox="0 0 1280 850" font-family="Amazon Ember, Helvetica Neue, Arial, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#545B64"/></marker><marker id="arrowv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DD344C"/></marker></defs>
+<rect width="1280" height="850" fill="#FAFAF7"/>
+<text x="40" y="44" font-size="22" font-weight="700" fill="#232F3E" text-anchor="start">Real Paper: architecture</text>
+<text x="40" y="68" font-size="13" font-weight="400" fill="#545B64" text-anchor="start">Issue signed PDF certificates; anyone verifies them in the browser. Serverless, ap-south-1 (Mumbai).</text>
+<rect x="40" y="150" width="140" height="70" rx="10" fill="#fff" stroke="#232F3E"/>
+<text x="110" y="180" font-size="14" font-weight="700" fill="#232F3E" text-anchor="middle">Issuer</text>
+<text x="110" y="200" font-size="11" font-weight="400" fill="#545B64" text-anchor="middle">club / college office</text>
+<rect x="40" y="520" width="140" height="70" rx="10" fill="#fff" stroke="#232F3E"/>
+<text x="110" y="550" font-size="14" font-weight="700" fill="#232F3E" text-anchor="middle">Verifier</text>
+<text x="110" y="570" font-size="11" font-weight="400" fill="#545B64" text-anchor="middle">recruiter, any phone</text>
+<rect x="220" y="96" width="1020" height="580" rx="8" fill="none" stroke="#232F3E" stroke-width="1.4"/>
+<text x="232" y="116" font-size="12" font-weight="700" fill="#232F3E" text-anchor="start">AWS Cloud  ·  ap-south-1</text>
+<rect x="250" y="150" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="260" y="160" width="44" height="44" rx="6" fill="#DD344C"/>
+<text x="282" y="188" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">AMP</text>
+<text x="312" y="179" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Amplify Hosting</text>
+<text x="312" y="197" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">React (Vite) SPA</text>
+<rect x="250" y="290" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="260" y="300" width="44" height="44" rx="6" fill="#DD344C"/>
+<text x="282" y="328" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">COG</text>
+<text x="312" y="319" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Amazon Cognito</text>
+<text x="312" y="337" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">issuers group, no signup</text>
+<rect x="250" y="520" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="260" y="530" width="44" height="44" rx="6" fill="#DD344C"/>
+<text x="282" y="558" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">AMP</text>
+<text x="312" y="549" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Amplify Hosting</text>
+<text x="312" y="567" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">/verify page (public)</text>
+<rect x="480" y="335" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="490" y="345" width="44" height="44" rx="6" fill="#8C4FFF"/>
+<text x="512" y="373" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">API</text>
+<text x="542" y="364" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">API Gateway</text>
+<text x="542" y="382" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">HTTP API · JWT auth</text>
+<rect x="710" y="120" width="210" height="300" rx="8" fill="none" stroke="#ED7100" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="722" y="140" font-size="12" font-weight="700" fill="#ED7100" text-anchor="start">Issuer Lambdas (JWT)</text>
+<rect x="725" y="150" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="735" y="160" width="44" height="44" rx="6" fill="#ED7100"/>
+<text x="757" y="188" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">λ</text>
+<text x="787" y="179" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">IssueFn</text>
+<text x="787" y="197" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">PDF+QR · hash · sign</text>
+<rect x="725" y="228" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="735" y="238" width="44" height="44" rx="6" fill="#ED7100"/>
+<text x="757" y="266" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">λ</text>
+<text x="787" y="257" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">EventsFn</text>
+<text x="787" y="275" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">create / list</text>
+<rect x="725" y="306" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="735" y="316" width="44" height="44" rx="6" fill="#ED7100"/>
+<text x="757" y="344" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">λ</text>
+<text x="787" y="335" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Revoke / Audit /</text>
+<text x="787" y="353" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">Certificates Fn</text>
+<rect x="710" y="440" width="210" height="200" rx="8" fill="none" stroke="#ED7100" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="722" y="460" font-size="12" font-weight="700" fill="#ED7100" text-anchor="start">Public Lambdas (throttled)</text>
+<rect x="725" y="470" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="735" y="480" width="44" height="44" rx="6" fill="#ED7100"/>
+<text x="757" y="508" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">λ</text>
+<text x="787" y="499" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">VerifyFn</text>
+<text x="787" y="517" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">lookup · KMS Verify</text>
+<rect x="725" y="552" width="180" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="735" y="562" width="44" height="44" rx="6" fill="#ED7100"/>
+<text x="757" y="590" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">λ</text>
+<text x="787" y="581" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">PublicKeyFn</text>
+<text x="787" y="599" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">KMS GetPublicKey</text>
+<rect x="970" y="130" width="240" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="980" y="140" width="44" height="44" rx="6" fill="#DD344C"/>
+<text x="1002" y="168" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">KMS</text>
+<text x="1032" y="159" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">AWS KMS</text>
+<text x="1032" y="177" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">ECC P-256 sign/verify</text>
+<rect x="970" y="222" width="240" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="980" y="232" width="44" height="44" rx="6" fill="#7AA116"/>
+<text x="1002" y="260" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">S3</text>
+<text x="1032" y="251" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Amazon S3</text>
+<text x="1032" y="269" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">private PDFs, SSE-S3</text>
+<rect x="970" y="314" width="240" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="980" y="324" width="44" height="44" rx="6" fill="#C925D1"/>
+<text x="1002" y="352" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">DDB</text>
+<text x="1032" y="343" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Amazon DynamoDB</text>
+<text x="1032" y="361" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">events · certs · audit</text>
+<rect x="970" y="406" width="240" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="980" y="416" width="44" height="44" rx="6" fill="#DD344C"/>
+<text x="1002" y="444" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">SES</text>
+<text x="1032" y="435" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Amazon SES</text>
+<text x="1032" y="453" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">emails the PDF</text>
+<rect x="970" y="560" width="240" height="64" rx="10" fill="#fff" stroke="#D5DBDB"/>
+<rect x="980" y="570" width="44" height="44" rx="6" fill="#E7157B"/>
+<text x="1002" y="598" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">CT</text>
+<text x="1032" y="589" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">CloudTrail + CloudWatch</text>
+<text x="1032" y="607" font-size="11" font-weight="400" fill="#545B64" text-anchor="start">KMS calls · Lambda logs</text>
+<line x1="180" y1="185" x2="248" y2="185" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="110" y1="220" x2="110" y2="322" stroke="#545B64" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<line x1="110" y1="322" x2="248" y2="322" stroke="#545B64" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="178" y="314" font-size="11" font-weight="400" fill="#545B64" text-anchor="middle">sign in (SRP)</text>
+<line x1="430" y1="195" x2="520" y2="333" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="500" y="255" font-size="11" font-weight="400" fill="#545B64" text-anchor="middle">ID token</text>
+<line x1="660" y1="355" x2="723" y2="185" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="660" y1="365" x2="723" y2="260" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="660" y1="375" x2="723" y2="338" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="905" y1="165" x2="968" y2="162" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="905" y1="175" x2="968" y2="254" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="905" y1="185" x2="968" y2="346" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="905" y1="195" x2="968" y2="438" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<circle cx="462" cy="300" r="11" fill="#232F3E"/>
+<text x="462" y="304.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="895" cy="152" r="11" fill="#232F3E"/>
+<text x="895" y="156.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="1198" cy="144" r="11" fill="#232F3E"/>
+<text x="1198" y="148.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="1198" cy="236" r="11" fill="#232F3E"/>
+<text x="1198" y="240.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="1198" cy="328" r="11" fill="#232F3E"/>
+<text x="1198" y="332.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="1198" cy="420" r="11" fill="#232F3E"/>
+<text x="1198" y="424.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<line x1="180" y1="555" x2="248" y2="555" stroke="#545B64" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="214" y="610" font-size="11" font-weight="700" fill="#DD344C" text-anchor="middle">SHA-256 in browser</text>
+<text x="214" y="625" font-size="11" font-weight="400" fill="#545B64" text-anchor="middle">file never uploaded</text>
+<line x1="430" y1="545" x2="540" y2="401" stroke="#DD344C" stroke-width="1.8" marker-end="url(#arrowv)"/>
+<text x="430" y="470" font-size="11" font-weight="400" fill="#545B64" text-anchor="middle">POST /verify {certId, sha256}</text>
+<line x1="660" y1="390" x2="723" y2="500" stroke="#DD344C" stroke-width="1.8" marker-end="url(#arrowv)"/>
+<line x1="660" y1="398" x2="723" y2="580" stroke="#DD344C" stroke-width="1.8" marker-end="url(#arrowv)"/>
+<line x1="905" y1="500" x2="968" y2="362" stroke="#DD344C" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowv)"/>
+<line x1="905" y1="490" x2="968" y2="186" stroke="#DD344C" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowv)"/>
+<line x1="905" y1="585" x2="968" y2="180" stroke="#DD344C" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowv)"/>
+<circle cx="462" cy="445" r="11" fill="#DD344C"/>
+<text x="462" y="449.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">A</text>
+<circle cx="895" cy="472" r="11" fill="#DD344C"/>
+<text x="895" y="476.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">B</text>
+<rect x="40" y="696" width="1200" height="134" rx="8" fill="#fff" stroke="#D5DBDB"/>
+<text x="56" y="720" font-size="13" font-weight="700" fill="#232F3E" text-anchor="start">Issue (dark arrows)</text>
+<text x="660" y="720" font-size="13" font-weight="700" fill="#DD344C" text-anchor="start">Verify (red arrows)</text>
+<text x="56" y="744" font-size="12" fill="#232F3E" xml:space="preserve">1  Issuer signs in; API Gateway checks the Cognito JWT, IssueFn checks the issuers group</text>
+<text x="56" y="764" font-size="12" fill="#232F3E" xml:space="preserve">2  IssueFn renders the PDF with its QR (reportlab) and hashes the exact bytes (SHA-256)</text>
+<text x="56" y="784" font-size="12" fill="#232F3E" xml:space="preserve">3  KMS signs RP1|certId|eventId|sha256|issuedAt  (private key never leaves KMS)</text>
+<text x="56" y="804" font-size="12" fill="#232F3E" xml:space="preserve">4  PDF stored privately in S3   5  record + audit row in DynamoDB   6  PDF emailed via SES</text>
+<text x="660" y="744" font-size="12" fill="#232F3E" xml:space="preserve">A  Verifier's browser hashes the PDF and sends only the hash and ID</text>
+<text x="660" y="764" font-size="12" fill="#232F3E" xml:space="preserve">B  VerifyFn checks the stored signature with KMS Verify and compares hashes:</text>
+<text x="660" y="784" font-size="12" fill="#232F3E" xml:space="preserve">    GENUINE · MODIFIED · REVOKED · NOT_FOUND</text>
+<text x="660" y="804" font-size="12" fill="#232F3E" xml:space="preserve">    The answer shows initials only, never the name or email.</text>
+</svg>

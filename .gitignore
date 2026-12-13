@@ -233,3 +233,9 @@ samconfig.toml.bak
 .env.*
 .DS_Store
 Thumbs.db
+
+# --- Real Paper (PLAN §3): built layer, local-only data, previews ---
+backend/layer/python/
+sample-data/*.local.csv
+demo/preview.*
+demo/sample-genuine.pdf

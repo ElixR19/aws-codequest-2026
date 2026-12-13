@@ -9,7 +9,7 @@ Built in one day (13 Dec 2026) by a team of three. The team contract (API, table
 | **Live app** | https://main.d1jntmrrnxfr7s.amplifyapp.com |
 | **Verify page** | https://main.d1jntmrrnxfr7s.amplifyapp.com/verify |
 | **Demo video** | _TODO (Aditya)_ |
-| **AWS video** | _TODO (Yuvakshi)_ |
+| **AWS video** | _TODO (Aditya)_ |
 | **Test login** | Given in the submission form only (never committed) |
 
 ---
@@ -161,9 +161,9 @@ React (Vite), Python 3.12, reportlab, AWS SAM, aws-amplify (JS auth library). AI
 
 | Name | Role |
 |---|---|
-| Yuvakshi | Backend / AWS: SAM stack, Cognito, API Gateway, KMS signing, DynamoDB, S3, all seven Lambdas, AWS video |
+| Yuvakshi | Backend / AWS: SAM stack, Cognito, API Gateway, KMS signing, DynamoDB, S3, all seven Lambdas |
 | Max | Frontend: React app, issuer dashboard, CSV upload, verify page, theme |
-| Aditya | Certificate PDF + QR generator, SES email, Lambda layer, demo PDFs, live checks, backend hardening (issuer ownership, throttling), diagram, docs, demo video |
+| Aditya | Certificate PDF + QR generator, SES email, Lambda layer, demo PDFs, live checks, backend hardening (issuer ownership, throttling), diagram, docs, both videos |
 
 ## Changelog
 

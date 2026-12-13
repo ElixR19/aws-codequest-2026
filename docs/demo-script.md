@@ -30,7 +30,7 @@ Everything shown is made-up data. Hide the AWS account ID anywhere it appears.
 | 9 | 4:30–4:50 | `/public-key` in the browser, then a terminal: the `openssl dgst -verify` command prints `Verified OK`. | "You don't even have to trust us: the public key is published, and anyone can check our signature with openssl." |
 | 10 | 4:50–5:10 | Architecture diagram (`docs/architecture.png`). | "It's fully serverless on AWS: Amplify, Cognito, API Gateway, Lambda, DynamoDB, S3, KMS, SES and CloudTrail. It costs about a dollar a month at rest. Privacy first: the file never leaves your device, and we show initials only. That's Real Paper." |
 
-## AWS video outline (Yuvakshi presents, about 8 minutes)
+## AWS video outline (Aditya presents, about 8 minutes)
 
 1. Diagram (1 min): walk the issue path 1–6 and the verify path A–B.
 2. Issue trace (3 min): Cognito token, API Gateway JWT authorizer config, IssueFn code (`certgen.render_certificate`, `hashlib.sha256`, `kms.sign`), the CloudTrail `Sign` event, the S3 object (private, SSE-S3), the DynamoDB item and audit row, the SES send in CloudWatch logs.

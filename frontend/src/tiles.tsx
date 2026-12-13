@@ -99,31 +99,3 @@ export function Tile({
     </span>
   )
 }
-
-// Hero composition: a 4 x 4 grid with tiles scattered over it.
-const MOSAIC: { col: number; row: number; color: TileColor; glyph: Glyph }[] = [
-  { col: 2, row: 1, color: 'pink', glyph: 'seal' },
-  { col: 4, row: 1, color: 'orange', glyph: 'doc' },
-  { col: 1, row: 2, color: 'purple', glyph: 'key' },
-  { col: 3, row: 2, color: 'blue', glyph: 'qr' },
-  { col: 4, row: 2, color: 'green', glyph: 'check' },
-  { col: 4, row: 3, color: 'orange', glyph: 'arc' },
-  { col: 3, row: 4, color: 'pink', glyph: 'pill' },
-]
-
-export function TileMosaic() {
-  return (
-    <div className="mosaic" aria-hidden="true">
-      {MOSAIC.map((t, i) => (
-        <Tile
-          key={i}
-          color={t.color}
-          glyph={t.glyph}
-          size="100%"
-          className="mosaic-tile"
-          style={{ gridColumn: t.col, gridRow: t.row, animationDelay: `${i * 70}ms` }}
-        />
-      ))}
-    </div>
-  )
-}

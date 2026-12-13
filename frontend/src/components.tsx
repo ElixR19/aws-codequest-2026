@@ -12,12 +12,22 @@ const STATUS_TILE: Record<VerifyResult['status'], { color: TileColor; glyph: Gly
   NOT_FOUND: { color: 'purple', glyph: 'ring' },
 }
 
+export function ArrowIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 17L17 7M9 7h8v8" />
+    </svg>
+  )
+}
+
 export function TopBar({ right }: { right?: ReactNode }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
         <Link to="/" className="brand" aria-label="Real Paper home">
-          <Tile color="blue" glyph="qr" size={28} />
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#E2622B" d="M12 1.5c.6 6.8 3.7 9.9 10.5 10.5-6.8.6-9.9 3.7-10.5 10.5-.6-6.8-3.7-9.9-10.5-10.5C8.3 11.4 11.4 8.3 12 1.5z" />
+          </svg>
           Real Paper
         </Link>
         <div className="topbar-right">{right}</div>

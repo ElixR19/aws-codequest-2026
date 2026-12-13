@@ -80,10 +80,10 @@ export default function Login() {
       <main className="narrow" style={{ maxWidth: 440, paddingTop: 48 }}>
         <div className="card stack" style={{ padding: 26, gap: 18 }}>
           <div className="stack" style={{ gap: 6 }}>
-            <h1 style={{ fontSize: 26 }}>{step === 'login' ? 'Issuer sign in' : 'Set a new password'}</h1>
+            <h1 style={{ fontSize: 26 }}>{step === 'login' ? 'Organiser login' : 'Set a new password'}</h1>
             <p className="small muted">
               {step === 'login'
-                ? 'For organisers who issue certificates. Accounts are created by the Real Paper admin.'
+                ? 'For organisers who make certificates. The Real Paper team sets up accounts.'
                 : 'This is your first sign-in. Choose a password only you know.'}
             </p>
           </div>

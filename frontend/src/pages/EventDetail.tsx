@@ -80,7 +80,7 @@ function EventInner({ me }: { me: Me }) {
           <div className="card stat"><p className="label">Issued</p><p className="value">{certs ? stats.total : '–'}</p></div>
           <div className="card stat"><p className="label">Emailed</p><p className="value">{certs ? stats.sent : '–'}</p></div>
           <div className="card stat"><p className="label">Not emailed</p><p className="value">{certs ? stats.notSent : '–'}</p></div>
-          <div className="card stat"><p className="label">Revoked</p><p className="value">{certs ? stats.revoked : '–'}</p></div>
+          <div className="card stat"><p className="label">Cancelled</p><p className="value">{certs ? stats.revoked : '–'}</p></div>
         </div>
 
         <div className="tabs" role="tablist">
@@ -412,7 +412,7 @@ function RevokeDialog({ cert, onClose, onDone }: { cert: Certificate; onClose: (
         onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <h2 id="revoke-title" style={{ fontSize: 20 }}>Revoke {cert.certId}?</h2>
         <p className="small muted">
-          Anyone who checks this certificate will see <b>Revoked</b> with your reason. This can't be undone.
+          Anyone who checks this certificate will see <b>Cancelled</b> with your reason. This can't be undone.
         </p>
         <label className="field">
           Reason

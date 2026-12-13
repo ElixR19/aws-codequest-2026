@@ -79,9 +79,9 @@ export function RequireAuth({ children }: { children: (me: Me) => ReactNode }) {
 /* ---------- Status card ---------- */
 
 const TITLES: Record<VerifyResult['status'], string> = {
-  GENUINE: 'Genuine',
-  MODIFIED: 'Modified',
-  REVOKED: 'Revoked',
+  GENUINE: 'Real',
+  MODIFIED: 'Edited',
+  REVOKED: 'Cancelled',
   NOT_FOUND: 'Not found',
 }
 
@@ -90,22 +90,22 @@ function statusLine(r: VerifyResult): { line: string; sub?: string } {
   switch (r.status) {
     case 'GENUINE':
       return {
-        line: ev ? `Issued by ${ev.issuerOrg} for ${ev.name} on ${formatDate(ev.date)}.` : 'This certificate is genuine.',
+        line: ev ? `Issued by ${ev.issuerOrg} for ${ev.name} on ${formatDate(ev.date)}.` : 'This certificate is real.',
         sub: r.fileChecked
-          ? 'The file matches the signed record exactly.'
-          : 'The record is genuine. Drop the PDF below to check the file itself.',
+          ? 'The file matches the original exactly.'
+          : 'Upload the PDF below to check the file too.',
       }
     case 'MODIFIED':
       return r.reason === 'RECORD_SIGNATURE_INVALID'
-        ? { line: "The stored record failed its signature check. Don't trust this certificate.", sub: 'Reason: record signature invalid' }
-        : { line: 'This file was changed after it was issued. Do not trust it.', sub: 'Reason: the file fingerprint does not match' }
+        ? { line: "Our saved copy doesn't pass its check. Don't trust this certificate.", sub: 'Reason: the saved record was changed' }
+        : { line: "This file was changed after it was made. Don't trust it.", sub: "Reason: it doesn't match the original" }
     case 'REVOKED':
       return {
-        line: `Withdrawn by the issuer${r.revokedAt ? ` on ${formatDateTime(r.revokedAt)}` : ''}.`,
+        line: `Cancelled by the organiser${r.revokedAt ? ` on ${formatDateTime(r.revokedAt)}` : ''}.`,
         sub: r.revokeReason ? `Reason: ${r.revokeReason}` : undefined,
       }
     case 'NOT_FOUND':
-      return { line: 'No certificate with this ID or fingerprint was ever issued by Real Paper.' }
+      return { line: 'We never issued a certificate with this ID or file.' }
   }
 }
 
@@ -125,7 +125,7 @@ export function StatusCard({ result }: { result: VerifyResult }) {
 }
 
 export function CertBadge({ status }: { status: string }) {
-  if (status === 'REVOKED') return <span className="badge badge-amber">Revoked</span>
+  if (status === 'REVOKED') return <span className="badge badge-amber">Cancelled</span>
   if (status === 'ISSUED') return <span className="badge badge-green">Issued</span>
   return <span className="badge badge-grey">{status}</span>
 }

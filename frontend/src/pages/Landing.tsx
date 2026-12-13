@@ -6,9 +6,9 @@ import { ProofLens } from '../lens'
 import { Tile, type Glyph, type TileColor } from '../tiles'
 
 const STEPS = [
-  { n: '01', title: 'Issuer signs', text: 'Signed with AWS KMS' },
-  { n: '02', title: 'Anyone checks', text: 'Scan the QR or drop the PDF' },
-  { n: '03', title: 'Stays private', text: 'Initials only, no emails' },
+  { n: '01', title: 'Organiser signs it', text: 'With a secure AWS key' },
+  { n: '02', title: 'Anyone checks it', text: 'Scan the QR or upload the PDF' },
+  { n: '03', title: 'Stays private', text: 'Only initials are shown' },
 ]
 
 export default function Landing() {
@@ -32,7 +32,7 @@ export default function Landing() {
 
   return (
     <>
-      <TopBar right={<Link className="btn btn-sm" to="/login">Issuer sign in</Link>} />
+      <TopBar right={<Link className="btn btn-sm" to="/login">Organiser login</Link>} />
       <main className="container stack" style={{ gap: 64 }}>
         <section className="hero">
           <div className="hero-copy">
@@ -60,7 +60,7 @@ export default function Landing() {
               </button>
             </form>
             {err && <p className="field-error">{err}</p>}
-            <p className="tiny muted">Checked on your device. Nothing uploaded.</p>
+            <p className="tiny muted">Your file stays on your device.</p>
           </div>
           <div className="hero-side">
             <ProofLens />
@@ -68,9 +68,9 @@ export default function Landing() {
         </section>
 
         <section className="verdicts" aria-label="Possible results">
-          <Verdict n={1} color="green" glyph="check" title="Genuine" />
-          <Verdict n={2} color="orange" glyph="split" title="Modified" />
-          <Verdict n={3} color="pink" glyph="slash" title="Revoked" />
+          <Verdict n={1} color="green" glyph="check" title="Real" />
+          <Verdict n={2} color="orange" glyph="split" title="Edited" />
+          <Verdict n={3} color="pink" glyph="slash" title="Cancelled" />
           <Verdict n={4} color="purple" glyph="ring" title="Not found" />
         </section>
 

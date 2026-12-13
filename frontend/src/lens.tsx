@@ -233,7 +233,7 @@ export function ProofLens() {
       className={`lens${touch ? ' lens-touch' : ''}${revealed ? ' revealed' : ''}`}
       ref={ref}
       role="img"
-      aria-label="Sample certificate. Under the lens: its SHA-256 fingerprint and AWS KMS signature, holder shown by initials only."
+      aria-label="Sample certificate. Under the lens: proof that it is real and unchanged, with the holder shown by initials only."
       onClick={touch ? () => setRevealed((r) => !r) : undefined}
     >
       {!touch && createPortal(<canvas className="cursor-glow" ref={glowRef} aria-hidden="true" />, document.body)}
@@ -262,18 +262,18 @@ export function ProofLens() {
 
       <div className="lens-layer lens-xray" aria-hidden="true">
         <div className="lp-top">
-          <span>issuer · verified org</span>
+          <span>organiser · verified</span>
           <span className="mono lp-accent">RP-7KQ2MX9A ✓</span>
         </div>
         <div className="lp-mid">
-          <span className="lp-kicker">Signed record</span>
+          <span className="lp-kicker">The proof</span>
           <span className="lp-name">Holder: A. R.</span>
-          <span className="lp-line mono">sha-256 3f9a…c27e · matches</span>
+          <span className="lp-line">File matches the original</span>
         </div>
         <div className="lp-bottom">
           <div className="lp-sign">
-            <span className="mono lp-accent">ECDSA P-256 · AWS KMS</span>
-            <span>signature valid · key never leaves AWS</span>
+            <span className="lp-accent">Signed with AWS</span>
+            <span>not changed since it was made</span>
           </div>
           <Tile color="purple" glyph="check" size={50} />
         </div>
@@ -281,7 +281,7 @@ export function ProofLens() {
     </div>
     {touch && (
       <button type="button" className="btn btn-sm lens-toggle" aria-pressed={revealed} onClick={() => setRevealed((r) => !r)}>
-        {revealed ? 'Show the certificate' : 'Show the signed proof'}
+        {revealed ? 'Show the certificate' : 'Show the proof'}
       </button>
     )}
     </>

@@ -93,7 +93,7 @@ export default function Verify() {
 
   return (
     <>
-      <TopBar right={<Link className="btn btn-sm btn-ghost" to="/login">Issuer sign in</Link>} />
+      <TopBar right={<Link className="btn btn-sm btn-ghost" to="/login">Organiser login</Link>} />
       <main className="narrow stack">
         {shownId ? (
           <div>
@@ -102,12 +102,12 @@ export default function Verify() {
           </div>
         ) : (
           <div className="stack" style={{ gap: 6 }}>
-            <h1 style={{ fontSize: 30 }}>Verify a certificate</h1>
+            <h1 style={{ fontSize: 30 }}>Check a certificate</h1>
             <p className="muted">Scan the QR code on a certificate, drop its PDF below, or type its ID.</p>
           </div>
         )}
 
-        {loading && <Spinner label={fileInfo === null && !result ? 'Checking…' : 'Checking the signature…'} />}
+        {loading && <Spinner label={fileInfo === null && !result ? 'Checking…' : 'Checking…'} />}
         {error && <ErrorBox message={error} onRetry={urlId ? () => setReload((n) => n + 1) : undefined} />}
 
         {result && !loading && <StatusCard result={result} />}
@@ -128,7 +128,7 @@ export default function Verify() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
                 </svg>
-                Record signature verified with AWS KMS
+                Signature checked with AWS
               </p>
             )}
           </>
@@ -137,14 +137,14 @@ export default function Verify() {
         {fileInfo && !loading && (
           <p className="tiny muted" style={{ wordBreak: 'break-all' }}>
             Checked file: {fileInfo.name} · SHA-256 <span className="mono">{fileInfo.sha256.slice(0, 12)}…{fileInfo.sha256.slice(-6)}</span>
-            {!fileInfo.foundId && !urlId && ' · no certificate ID inside the file, so we looked it up by fingerprint'}
+            {!fileInfo.foundId && !urlId && ' · found by the file itself, not an ID'}
           </p>
         )}
 
         <DropZone
           onFile={checkFile}
           busy={loading}
-          title={result && result.status === 'GENUINE' && !result.fileChecked ? 'Check the PDF itself' : 'Drop the certificate PDF'}
+          title={result && result.status === 'GENUINE' && !result.fileChecked ? 'Check the PDF too' : 'Upload the certificate PDF'}
         />
 
         {hasRecord && result?.certId && <NameCheck key={result.certId} certId={result.certId} />}
@@ -203,7 +203,7 @@ function DropZone({ onFile, busy, title }: { onFile: (f: File) => void; busy: bo
       <Tile color="blue" glyph="doc" size={48} />
       <p style={{ fontWeight: 500 }}>{title}</p>
       <p className="small muted" style={{ maxWidth: 360 }}>
-        Drop the file here or choose it. We compare its fingerprint with the signed record.
+        Drop it here or choose it. We check it against the original.
       </p>
       <input
         ref={inputRef}

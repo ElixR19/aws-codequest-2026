@@ -4,6 +4,15 @@ import { TopBar } from '../components'
 import { getMe, login, setNewPassword } from '../lib/auth'
 import { errorMessage } from '../lib/format'
 
+// Issuers are invite-only (open sign-up would let anyone issue "genuine" certificates
+// under any organisation's name). New organisers ask the team, who create the account
+// with scripts/create-issuer.ps1.
+const ACCESS_REQUEST_URL =
+  'https://github.com/ElixR19/aws-codequest-2026/issues/new?title=' +
+  encodeURIComponent('Issuer access request') +
+  '&body=' +
+  encodeURIComponent('Organisation name:\nOrganisation website:\n\n(Do not post email addresses here. We will reply on this issue.)\n')
+
 export default function Login() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -115,6 +124,25 @@ export default function Login() {
             </form>
           )}
         </div>
+
+        {step === 'login' && (
+          <div className="card stack" style={{ padding: '18px 22px', gap: 6, marginTop: 12 }}>
+            <p style={{ fontWeight: 600 }}>New organiser?</p>
+            <p className="small muted">
+              There is no open sign-up. Issuer accounts are approved by the Real Paper admin, so nobody
+              can issue certificates in your organisation's name.
+            </p>
+            <a
+              className="btn btn-sm"
+              style={{ alignSelf: 'flex-start', marginTop: 6 }}
+              href={ACCESS_REQUEST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Request issuer access
+            </a>
+          </div>
+        )}
       </main>
     </>
   )

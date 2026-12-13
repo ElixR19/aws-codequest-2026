@@ -1,0 +1,329 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Real Paper (AWS CodeQuest 2026, Track 4). Tamper-evident certificates:
+  issuers sign in with Cognito, PDFs are hashed and signed with a KMS
+  asymmetric key, and anyone can verify via the public /verify routes.
+
+# ---------------------------------------------------------------------------
+# Parameters: set these in samconfig.toml (parameter_overrides) or at deploy.
+# ---------------------------------------------------------------------------
+Parameters:
+  SesFrom:
+    Type: String
+    Default: ""
+    Description: SES-verified sender address. Empty = emails are SKIPPED.
+  VerifyBaseUrl:
+    Type: String
+    Default: "http://localhost:5173/verify"
+    Description: Base URL baked into QR codes, e.g. https://main.dxxxx.amplifyapp.com/verify
+  AllowedOrigin:
+    Type: String
+    Default: "https://example.invalid"
+    Description: Amplify app URL for CORS (http://localhost:5173 is always allowed too).
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    MemorySize: 512
+    Timeout: 10
+    CodeUri: src/
+    Environment:
+      Variables:
+        EVENTS_TABLE: !Ref EventsTable
+        CERTS_TABLE: !Ref CertsTable
+        AUDIT_TABLE: !Ref AuditTable
+        CERTS_BUCKET: !Ref CertsBucket
+        KMS_KEY_ID: !Ref SigningKeyAlias        # resolves to "alias/realpaper-signing"
+        SES_FROM: !Ref SesFrom
+        VERIFY_BASE_URL: !Ref VerifyBaseUrl
+        ISSUER_GROUP: issuers
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+
+Resources:
+  # ------------------------------------------------------------------ Data
+  EventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: rp-events
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: eventId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: eventId, KeyType: HASH }
+
+  CertsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: rp-certificates
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: certId, AttributeType: S }
+        - { AttributeName: eventId, AttributeType: S }
+        - { AttributeName: issuedAt, AttributeType: S }
+        - { AttributeName: sha256, AttributeType: S }
+      KeySchema:
+        - { AttributeName: certId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byEvent
+          KeySchema:
+            - { AttributeName: eventId, KeyType: HASH }
+            - { AttributeName: issuedAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+        - IndexName: bySha256
+          KeySchema:
+            - { AttributeName: sha256, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+
+  AuditTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: rp-audit
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: eventId, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: eventId, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  CertsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub rp-certs-${AWS::AccountId}-aps1
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+
+  # ------------------------------------------------------------------ KMS
+  # Asymmetric P-256 key. The private half never leaves KMS.
+  SigningKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: Real Paper certificate signing key (ECDSA P-256)
+      KeySpec: ECC_NIST_P256
+      KeyUsage: SIGN_VERIFY
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AccountRootFullAccess
+            Effect: Allow
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: "kms:*"
+            Resource: "*"
+
+  SigningKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/realpaper-signing
+      TargetKeyId: !Ref SigningKey
+
+  # ------------------------------------------------------------------ Cognito
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: rp-issuers
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true      # no self sign-up: only trusted issuers
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: rp-web
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_PASSWORD_AUTH        # only so we can get a token from the CLI for curl tests
+      PreventUserExistenceErrors: ENABLED
+
+  IssuersGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: issuers
+      UserPoolId: !Ref UserPool
+      Description: Trusted certificate issuers
+
+  # ------------------------------------------------------------------ API
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 10
+        ThrottlingBurstLimit: 20
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+          - http://localhost:5173
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, OPTIONS]
+        MaxAge: 600
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience:
+                - !Ref UserPoolClient
+
+  # ------------------------------------------------------------------ Layer
+  # Pre-built with Linux wheels (see README / PLAN §8). No BuildMethod on purpose.
+  ReportlabLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: rp-reportlab
+      ContentUri: layer/
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [x86_64]
+
+  # ------------------------------------------------------------------ Functions
+  # Each function is one file in src/handlers; handler() routes on routeKey.
+
+  EventsFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.events.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EventsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref AuditTable }
+      Events:
+        List:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /issuer/events }
+        Create:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /issuer/events }
+
+  IssueFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.issue.handler
+      Timeout: 29
+      Layers: [!Ref ReportlabLayer]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EventsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref CertsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref AuditTable }
+        - S3WritePolicy: { BucketName: !Ref CertsBucket }
+        - Statement:
+            - Sid: SignOnlyHere
+              Effect: Allow
+              Action: kms:Sign
+              Resource: !GetAtt SigningKey.Arn
+            - Sid: SendCertEmails
+              Effect: Allow
+              Action: [ses:SendRawEmail, ses:SendEmail]
+              Resource: "*"
+      Events:
+        Issue:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/issuer/events/{eventId}/certificates" }
+
+  CertificatesFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.certificates.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref CertsTable }
+        - S3ReadPolicy: { BucketName: !Ref CertsBucket }
+      Events:
+        List:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/issuer/events/{eventId}/certificates" }
+        Download:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/issuer/certificates/{certId}/download" }
+
+  RevokeFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.revoke.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CertsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref AuditTable }
+      Events:
+        Revoke:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/issuer/certificates/{certId}/revoke" }
+
+  AuditFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.audit.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref AuditTable }
+      Events:
+        List:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/issuer/events/{eventId}/audit" }
+
+  VerifyFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.verify.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref CertsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref EventsTable }
+        - Statement:
+            - Effect: Allow
+              Action: kms:Verify
+              Resource: !GetAtt SigningKey.Arn
+      Events:
+        GetVerify:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/verify/{certId}", Auth: { Authorizer: NONE } }
+        PostVerify:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /verify, Auth: { Authorizer: NONE } }
+        NameCheck:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: POST, Path: "/verify/{certId}/name-check", Auth: { Authorizer: NONE } }
+
+  PublicKeyFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.public_key.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: kms:GetPublicKey
+              Resource: !GetAtt SigningKey.Arn
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: /public-key, Auth: { Authorizer: NONE } }
+
+Outputs:
+  ApiUrl:
+    Description: VITE_API_URL for the frontend
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  UserPoolId:
+    Description: VITE_USER_POOL_ID
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Description: VITE_USER_POOL_CLIENT_ID
+    Value: !Ref UserPoolClient
+  BucketName:
+    Value: !Ref CertsBucket
+  SigningKeyArn:
+    Value: !GetAtt SigningKey.Arn

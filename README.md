@@ -1,84 +1,105 @@
 # Real Paper
 
-**Certificates anyone can verify in seconds.** Built for AWS CodeQuest 2026 (KIIT), Track 4 "Real Paper".
-
-Built in one day (13 Dec 2026) by a team of three. The team contract (API, tables, signing flow, layout) is in [PLAN.md](PLAN.md).
+**Certificates anyone can verify in seconds.** Built for AWS CodeQuest 2026 (KIIT), Track 4 "Real Paper", in one day (13 Dec 2026) by a team of three.
 
 | | |
 |---|---|
 | **Live app** | https://main.d1jntmrrnxfr7s.amplifyapp.com |
 | **Verify page** | https://main.d1jntmrrnxfr7s.amplifyapp.com/verify |
 | **Demo video** | https://drive.google.com/file/d/1cm3c9dpi_3FOwTP_sEZGeFuea3sfqw3E/view?usp=sharing |
-| **Test login** | Given in the submission form only (never committed) |
+| **Public key** | https://nb88u4lry6.execute-api.ap-south-1.amazonaws.com/public-key |
+| **Organiser test login** | Given in the submission form only (never committed) |
 
 ---
 
 ## The problem
 
-Club certificates and college letters are easy to fake in any PDF or photo editor. Recruiters and college offices have no quick way to check them, so they email the club and wait days. Meanwhile, students with genuine certificates get doubted along with the fakes.
+Club certificates and college letters are easy to fake in any PDF or photo editor. Recruiters and college offices have no quick way to check them, so they email the club and wait days, or simply trust the paper. Meanwhile, students with genuine certificates get doubted along with the fakes.
 
 ## What Real Paper does
 
-- **Issue:** a trusted issuer (a club or office) signs in, creates an event, uploads a CSV of names, and gets a PDF certificate for each name, with a unique ID and a QR code. Each certificate is emailed to its holder.
+- **Issue:** a trusted organiser (a club or office) signs in, creates an event, uploads a CSV of names, and gets a PDF certificate for each name, with a unique ID and a QR code. Each certificate is emailed to its holder.
 - **Sign:** each PDF's SHA-256 fingerprint is signed by an asymmetric **AWS KMS** key (ECDSA P-256). The private key never leaves KMS.
-- **Verify:** anyone scans the QR code or drops the PDF on the public verify page. The file is hashed **in the browser** and never uploaded. The result is **Genuine**, **Modified**, **Revoked** or **Not found**.
-- **Privacy:** the verify page shows only the event, the date, the issuer and the holder's initials. A "type the name on the certificate" box answers match or no match without revealing the name.
-- **Revoke and audit:** issuers can revoke a certificate with a reason, and every issue and revoke is logged.
-- **Issuers stay in their lane:** each issuer only sees and changes the events they created.
+- **Verify:** anyone scans the QR code or drops the PDF on the public verify page. The file is hashed **in the browser** and never uploaded. The result is one of four:
+
+  | On the site | API status | Meaning |
+  |---|---|---|
+  | **Real** | `GENUINE` | The record's signature is valid, and a dropped file matches the signed fingerprint exactly |
+  | **Edited** | `MODIFIED` | The file was changed after it was issued (or the stored record was tampered with) |
+  | **Cancelled** | `REVOKED` | The organiser revoked it, with a date and reason |
+  | **Not found** | `NOT_FOUND` | No certificate with this ID or fingerprint was ever issued |
+
+- **Privacy:** the verify page shows only the event, the date, the organiser and the holder's initials. A "type the name on the certificate" box answers match or no match without revealing the name.
+- **Revoke and audit:** organisers can revoke a certificate with a reason, and every issue and revoke is logged.
+- **Organisers stay in their lane:** each organiser only sees and changes the events they created.
 - **Trust without us:** the public key is published, so anyone can check a signature with openssl.
+
+## Try it in one minute
+
+1. Open https://main.d1jntmrrnxfr7s.amplifyapp.com/verify/RP-YZSVHP9C (what scanning the QR on [`demo/genuine.pdf`](demo/genuine.pdf) opens): **Real**, holder "A. R.". Type `Ananya Rao` in the name box: it matches.
+2. Drop [`demo/genuine.pdf`](demo/genuine.pdf) on the page: **Real**, the file matches.
+3. Drop [`demo/tampered.pdf`](demo/tampered.pdf): the same ID and QR with the name changed to "Ankita Rao", so **Edited**.
+4. Drop [`demo/forged.pdf`](demo/forged.pdf): a convincing certificate with an ID that was never issued, so **Not found**.
+
+How each file was made: [demo/how-made.md](demo/how-made.md).
 
 ## Architecture
 
 ![Real Paper architecture](docs/architecture.svg)
 
-**Issue:** the issuer signs in with Cognito, and API Gateway checks the JWT. IssueFn renders the PDF with its QR code, hashes the exact bytes with SHA-256, and has KMS sign `RP1|certId|eventId|sha256|issuedAt`. The PDF goes to a private S3 bucket, the record and an audit row go to DynamoDB, and SES emails the PDF.
-**Verify:** the verifier's browser hashes the PDF locally and sends only the hash and ID. VerifyFn checks the stored signature with KMS `Verify` and compares hashes: **Genuine**, **Modified**, **Revoked** or **Not found**.
+**Issue:** the organiser signs in with Cognito, and API Gateway checks the JWT. IssueFn renders the PDF with its QR code, hashes the exact bytes with SHA-256, and has KMS sign `RP1|certId|eventId|sha256|issuedAt`. The PDF goes to a private S3 bucket, the record and an audit row go to DynamoDB, and SES emails the PDF.
 
-The diagram is generated by `docs/architecture.py` (no dependencies).
+**Verify:** the verifier's browser hashes the PDF locally and sends only the hash and ID. VerifyFn rebuilds the signed payload, checks it with KMS `Verify`, and compares the hashes.
+
+The diagram is generated by [`docs/architecture.py`](docs/architecture.py) (no dependencies).
 
 ## AWS services and why
 
 | Service | What it does here |
 |---|---|
-| Amplify Hosting | Hosts the React app (manual deploy of the Vite build) |
-| Cognito | Issuer sign-in. Self-signup is off, and issuers are created by an admin in the `issuers` group |
-| API Gateway (HTTP API) | Protected issuer routes plus public verify routes, with a JWT authorizer, per-route throttling and CORS |
-| Lambda | Issue (PDF + QR, hash, sign), verify, revoke, audit, public key |
-| DynamoDB | Events, certificates (looked up by ID or by hash) and the audit log |
-| S3 | Private storage for issued PDFs |
-| KMS | Asymmetric signing key (ECC_NIST_P256), used to sign and verify |
-| SES | Emails each certificate to its holder |
-| CloudTrail / CloudWatch | Record of every KMS signing call, plus logs and metrics |
+| Amplify Hosting | Hosts the React app, with a rewrite so QR links like `/verify/RP-…` open the verify page |
+| Cognito | Organiser sign-in. Self-signup is off; only admin-created users in the `issuers` group can issue |
+| API Gateway (HTTP API) | Organiser routes behind a Cognito JWT authorizer, public verify routes, per-route throttling and CORS |
+| Lambda | Seven Python functions: events, issue (PDF + QR, hash, sign), certificates and download, revoke, audit, verify, public key |
+| KMS | Asymmetric ECC P-256 key: IssueFn signs, VerifyFn verifies, and the public key is published |
+| DynamoDB | Events, certificates (looked up by ID or by file hash) and the audit log, all pay-per-request |
+| S3 | Private, encrypted storage for issued PDFs, downloaded through 5-minute presigned links |
+| SES | Emails each certificate PDF to its holder |
+| CloudTrail / CloudWatch | Independent record of every KMS Sign and Verify call, plus Lambda logs |
+
+Everything is serverless and pay-per-request. The only fixed cost is the KMS key, about US$1 a month.
 
 ## Repo layout
 
 ```
-backend/      SAM template + Python Lambdas (Backend)
-  src/certgen/  PDF + QR generator and SES mailer (Aditya)
-frontend/     React + Vite app (Frontend)
-sample-data/  made-up CSVs and events for demos
-demo/         genuine / tampered / forged PDFs for the demo, and how they were made
-scripts/      helpers: create issuer, preview cert, build layer, SES verify, make tampered PDF
-docs/         architecture diagram
-PLAN.md       the team contract: API, tables, signing flow
+backend/        SAM template, Python Lambdas, tests
+  src/handlers/   one file per Lambda
+  src/common/     shared helpers: HTTP, auth and ownership, IDs, KMS signing, names, audit
+  src/certgen/    certificate PDF + QR generator and SES mailer
+frontend/       React + TypeScript (Vite) app
+sample-data/    made-up CSVs and events
+demo/           genuine, tampered and forged PDFs, and how they were made
+scripts/        create an organiser, build the layer, SES setup, previews, live end-to-end check, demo files
+docs/           architecture diagram (SVG, PNG and the script that draws it)
+PLAN.md         the build-day plan and API contract
 ```
 
 ## Running it
 
 ### Prerequisites
+
 Node 22+, Python 3.12, AWS CLI v2, AWS SAM CLI, and an AWS profile `codequest` in `ap-south-1` (`aws login --profile codequest`).
 
 ### Backend (owner: Yuvakshi)
 
 The backend is one SAM stack, `realpaper` ([backend/template.yaml](backend/template.yaml)), with seven small Python 3.12 Lambdas in `backend/src/handlers/` and shared helpers in `backend/src/common/`:
 
-- **Infrastructure as code:** three DynamoDB tables (`rp-events`, `rp-certificates` looked up by event or by SHA-256, `rp-audit`), a private S3 bucket (all public access blocked, encrypted), an asymmetric KMS key (`ECC_NIST_P256`, alias `alias/realpaper-signing`), a Cognito user pool with self-signup off and an `issuers` group, and an HTTP API with a Cognito JWT authorizer.
+- **Infrastructure as code:** three DynamoDB tables (`rp-events`, `rp-certificates` with `byEvent` and `bySha256` indexes, `rp-audit`), a private S3 bucket (all public access blocked, encrypted), an asymmetric KMS key (`ECC_NIST_P256`, alias `alias/realpaper-signing`), a Cognito user pool with self-signup off and an `issuers` group, and an HTTP API with a Cognito JWT authorizer.
 - **Issuing (`IssueFn`):** for each recipient (1–10 per call), render the PDF, take the SHA-256 of those exact bytes, have KMS sign `RP1|certId|eventId|sha256|issuedAt`, store the PDF in S3, then write the record and an audit row. Email is best effort: a failed send still issues the certificate.
-- **Verifying (`VerifyFn`):** looks the record up by ID or by hash, rebuilds the signed payload from the stored fields and asks KMS to verify it, so even a record edited directly in DynamoDB shows as **Modified**. The order is: signature, then revoked, then file hash, then **Genuine**. It never returns the name, email or file location. The name check compares normalised names and only answers yes or no.
-- **Issuer routes:** create and list events, list certificates, 5-minute presigned downloads, revoke with a conditional update (a double click can't revoke twice), and a newest-first audit log. Each route checks the `issuers` group and that the event belongs to the signed-in issuer. Another issuer's event answers 404.
+- **Verifying (`VerifyFn`):** looks the record up by ID or by hash, rebuilds the signed payload from the stored fields and asks KMS to verify it, so even a record edited directly in DynamoDB shows as **Edited**. The order is: signature, then revoked, then file hash, then **Real**. It never returns the name, email or file location. The name check compares normalised names and only answers yes or no.
+- **Organiser routes:** create and list events, list certificates, 5-minute presigned downloads, revoke with a conditional update (a double click can't revoke twice), and a newest-first audit log. Each route checks the `issuers` group and that the event belongs to the signed-in organiser; anyone else's event answers 404.
 - **Least privilege:** only `IssueFn` can call `kms:Sign`, only `VerifyFn` can call `kms:Verify`, and only `PublicKeyFn` can call `kms:GetPublicKey`. Each function gets only the tables and bucket access it needs.
 - **Abuse limits:** public routes are throttled per route (verify 5 req/s, name check and public key 3 req/s), so a flood gets `429` from API Gateway instead of using up Lambda capacity.
-- **Tests:** `backend/tests/test_flow.py` runs the whole flow against moto (fake AWS): issue, all four verify results, revoke, audit, and an offline openssl-style signature check. `backend/tests/test_ownership.py` checks that one issuer can't read or change another's events.
 
 Full step-by-step guide with a smoke test: [backend/README.md](backend/README.md). The short version, from the repo root:
 
@@ -89,13 +110,14 @@ Full step-by-step guide with a smoke test: [backend/README.md](backend/README.md
 cd backend; sam build; sam deploy; cd ..
 # 3. see the outputs (ApiUrl, UserPoolId, UserPoolClientId)
 sam list stack-outputs --stack-name realpaper --profile codequest --region ap-south-1
-# 4. create an issuer account (asks for the password, hidden)
+# 4. create an organiser account (asks for the password, hidden)
 .\scripts\create-issuer.ps1 -Email demo-issuer@example.com
 ```
 
-Set `VerifyBaseUrl` and `AllowedOrigin` in `backend/samconfig.toml` to the site URL **before** issuing certificates, because the QR code prints that URL. For email, verify the sender with `.\scripts\ses-verify.ps1 -Emails <address>` and set `SesFrom`; without it, certificates are still issued and show email `SKIPPED`.
+Set `VerifyBaseUrl` and `AllowedOrigin` in `backend/samconfig.toml` to the site URL **before** issuing certificates, because the QR code prints that URL. For email, verify the sender with `.\scripts\ses-verify.ps1 -Emails <address>` and set `SesFrom`; without it, certificates are still issued and their email status is `SKIPPED`.
 
 ### Frontend (owner: Manish)
+
 ```powershell
 cd frontend
 copy .env.example .env.local   # fill in the 4 VITE_* values from the stack outputs
@@ -104,37 +126,40 @@ npm run dev                     # http://localhost:5173
 npm run build                   # production build in frontend/dist
 ```
 
+The pages and libraries are listed in [frontend/README.md](frontend/README.md). The verify page hashes the dropped PDF with `crypto.subtle` and finds the certificate ID in the file's bytes (even in PDFs re-saved by an editor), so the file is never uploaded.
+
 **Hosting:** the live site is an Amplify Hosting app deployed manually. Zip the contents of `frontend/dist`, upload it in the Amplify console (Deploy updates), and keep the SPA rewrite (all non-file paths to `/index.html`, 200) so links like `/verify/RP-…` work. Pushing to GitHub does not redeploy it.
 
-### Certificate generator (owner: Aditya)
+### Certificate generator and email (owner: Aditya)
 
 `backend/src/certgen/` is a small package with two functions that IssueFn calls (PLAN §7):
 
 - `render_certificate(...) -> bytes`: an A4-landscape PDF drawn with **reportlab only**. The QR code comes from reportlab's own `QrCodeWidget` and encodes the verify URL. The certificate ID is printed in the footer and beside the QR, and stored in the PDF metadata, so the verify page can find it in a dropped file. The output is deterministic (`invariant=1`): the same inputs always give the same bytes and the same SHA-256.
 - `send_certificate_email(...) -> "SENT" | "FAILED"`: SES `SendRawEmail` with a text and HTML body and the PDF attached as `{certId}.pdf`. It never raises, retries when the sandbox's 1-email-per-second limit is hit, and never logs names or addresses.
 
-```powershell
-$py = "C:\Users\KIIT\venvs\codequest\Scripts\python.exe"   # any Python 3.12 venv
-& $py -m pip install reportlab pytest pypdf pypdfium2 zxing-cpp moto boto3
-& $py scripts\preview_cert.py --png              # writes demo/preview.pdf and .png
-& $py -m pytest backend\tests -q                # 84 tests: backend flow, ownership, certgen layout, QR scan, email, demo files
-```
-
-The tests rasterise the page and decode the QR the way a phone would, check that the browser's ID regex finds the ID in the raw bytes, and check that the emailed attachment is byte-identical to the stored PDF.
-
-**Lambda layer:** reportlab ships compiled Pillow binaries, so the layer is built from Linux wheels (a Windows `sam build` would package Windows binaries that crash on Lambda). `scripts\build-layer.ps1` builds `backend/layer/python/` and `scripts/check_layer.py` fails the build if any non-Linux binary slips in. The layer was also tested by rendering a certificate with it on Linux (Ubuntu, Python 3.12).
+**Lambda layer:** reportlab ships compiled Pillow binaries, so the layer is built from Linux wheels (a Windows `sam build` would package Windows binaries that crash on Lambda). `scripts\build-layer.ps1` builds `backend/layer/python/`, and `scripts/check_layer.py` fails the build if any non-Linux binary slips in.
 
 **Email (SES sandbox):** `scripts\ses-verify.ps1 -Emails a@x.com, b@y.com` sends AWS verification links, and `scripts/send_test_email.py` sends one real certificate through the production code path.
 
-**Live end-to-end check:** `python scripts/live_check.py --email <issuer>` signs in and checks every status against the deployed API in under a minute.
+**Backend hardening:** after an adversarial review of the live stack (forged and unsigned tokens, cross-organiser access, malformed and oversized input, CORS, request floods), Aditya added the per-organiser ownership check and the per-route throttles described above.
 
-**Backend hardening (Aditya):** after an adversarial review of the live stack (forged and unsigned tokens, cross-issuer access, malformed and oversized input, CORS, request floods), Aditya added the per-issuer ownership check and the per-route throttles described above.
+## Tests
 
-**Demo files:** `scripts/make_tampered.py` makes `demo/tampered.pdf` (the name changed in a genuine file, so **Modified**) and `demo/forged.pdf` (an ID that was never issued, so **Not found**). See [demo/how-made.md](demo/how-made.md).
+```powershell
+$py = "C:\Users\KIIT\venvs\codequest\Scripts\python.exe"   # any Python 3.12 venv
+& $py -m pip install reportlab pytest pypdf pypdfium2 zxing-cpp moto boto3 cryptography
+& $py -m pytest backend\tests -q                 # 84 tests
+& $py scripts\preview_cert.py --png               # writes demo/preview.pdf and .png
+```
+
+- `backend/tests/test_flow.py` runs the whole flow against moto (fake AWS): issue, all four verify results, revoke, audit, and an offline signature check.
+- `backend/tests/test_ownership.py` checks that one organiser can't read or change another's events.
+- `backend/tests/certgen/` rasterises the certificate and decodes the QR the way a phone would, checks that the browser's ID regex finds the ID in the raw bytes, that output is deterministic, and that the emailed attachment is byte-identical to the stored PDF.
+- `python scripts/live_check.py --email <organiser>` signs in and checks every status against the deployed API in under a minute.
 
 ## Verify a signature yourself
 
-The public key is live at https://nb88u4lry6.execute-api.ap-south-1.amazonaws.com/public-key. Copy `signedPayload` and `signatureB64` from **Technical details** on any verify result.
+Copy `signedPayload` and `signatureB64` from **Technical details** on any verify result, then:
 
 ```bash
 curl -s https://nb88u4lry6.execute-api.ap-south-1.amazonaws.com/public-key | jq -r .pem > realpaper.pem
@@ -145,31 +170,38 @@ openssl dgst -sha256 -verify realpaper.pem -signature sig.der payload.txt   # Ve
 
 ## Security and privacy
 
-- Only admin-created users in the `issuers` group can create records, and each issuer can only see and change their own events.
-- Issuer routes reject missing, forged and unsigned tokens at API Gateway, before any code runs.
+- Only admin-created users in the `issuers` group can issue, and each organiser can only see and change their own events.
+- Organiser routes reject missing, forged and unsigned tokens at API Gateway, before any code runs.
 - Public APIs never return the holder's name or email, and the PDF is hashed in the browser.
 - The S3 bucket is private, IAM is least-privilege per function, and only the issue function can sign.
 - Public routes are rate-limited per route, and CORS only allows the site's own origin.
 - No secrets in the repo, and all data is made up.
 
+## Known limits
+
+- **SES sandbox:** only verified addresses receive emails, so other certificates show "Not emailed". They are still issued and can be downloaded.
+- **QR scan alone checks the record, not the paper:** a forger could copy a real QR onto a fake page. Dropping the PDF, or the name check, catches that, and the page asks for the PDF after a scan.
+- **Names:** the certificate uses the PDF's built-in Latin fonts, so names in other scripts aren't supported yet.
+
 ## Built with
 
-React (Vite), Python 3.12, reportlab, AWS SAM, aws-amplify (JS auth library). AI tools: Claude (planning and coding assistance).
+React + TypeScript (Vite), React Router, aws-amplify (JS auth library only), Python 3.12, reportlab, boto3, AWS SAM, pytest and moto. AI tools: Claude (planning and coding assistance).
 
 ## Team
 
 | Name | Role |
 |---|---|
 | Yuvakshi | Backend / AWS: SAM stack, Cognito, API Gateway, KMS signing, DynamoDB, S3, all seven Lambdas |
-| Manish | Frontend: React app, issuer dashboard, CSV upload, verify page, theme |
-| Aditya | Certificate PDF + QR generator, SES email, Lambda layer, demo PDFs, live checks, backend hardening (issuer ownership, throttling), diagram, docs, demo video |
+| Manish | Frontend: React app, organiser dashboard, CSV upload, verify page, design |
+| Aditya | Certificate PDF + QR generator, SES email, Lambda layer, demo PDFs, live checks, backend hardening (organiser ownership, throttling), diagram, docs, demo video |
 
 ## Changelog
 
 All times IST, 13 Dec 2026.
 
 - 12:35: plan, README and CLAUDE.md.
-- Afternoon: SAM backend and Lambdas; certgen (PDF, QR, email); React app with the verify page.
+- Afternoon: SAM backend and Lambdas; certificate generator (PDF, QR, email); React app with the verify page.
 - 15:50–17:40: live on Amplify; backend pointed at the live URL; SES sender set; new theme and mobile verify.
 - 18:05: HackFest 2026 demo event issued; genuine, tampered and forged demo PDFs.
-- 20:36: issuers limited to their own events; public routes throttled per route.
+- 20:36: organisers limited to their own events; public routes throttled per route.
+- 20:47–21:06: monochrome redesign and plain-language results (Real, Edited, Cancelled, Not found).

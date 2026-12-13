@@ -4,9 +4,9 @@ All names, IDs and addresses here are made up.
 
 | File | What it is | What /verify shows | Why |
 |---|---|---|---|
-| `genuine.pdf` | A certificate issued by the live app and downloaded with the **Download** button | **Genuine** (green) | Its SHA-256 matches the hash KMS signed at issue time |
-| `tampered.pdf` | `genuine.pdf` with the holder's name changed, as a PDF editor would do it | **Modified** (red), reason `FILE_HASH_MISMATCH` | The ID and QR are real, so the record is found, but the bytes no longer match the signed hash |
-| `forged.pdf` | A convincing certificate made with our own layout, for an ID we never issued (`RP-ZXQW7HNM`) | **Not found** (grey) | No record and no signature exist for that ID or hash |
+| `genuine.pdf` | A certificate issued by the live app and downloaded with the **Download** button | **Real** (`GENUINE`) | Its SHA-256 matches the hash KMS signed at issue time |
+| `tampered.pdf` | `genuine.pdf` with the holder's name changed, as a PDF editor would do it | **Edited** (`MODIFIED`), reason `FILE_HASH_MISMATCH` | The ID and QR are real, so the record is found, but the bytes no longer match the signed hash |
+| `forged.pdf` | A convincing certificate made with our own layout, for an ID we never issued (`RP-ZXQW7HNM`) | **Not found** (`NOT_FOUND`) | No record and no signature exist for that ID or hash |
 
 ## The current set (13 Dec 2026)
 
@@ -14,7 +14,7 @@ All names, IDs and addresses here are made up.
 - `tampered.pdf`: the same file with the name changed to Ankita Rao.
 - `forged.pdf`: Kabir Malhotra, **RP-ZXQW7HNM** (never issued).
 
-Checked against the live API: Genuine (file checked), Modified (`FILE_HASH_MISMATCH`), Not found.
+Checked against the live API: GENUINE (file checked), MODIFIED (`FILE_HASH_MISMATCH`), NOT_FOUND.
 
 ## How to make them (after the Amplify URL is final)
 
@@ -40,8 +40,8 @@ of the demo: a human can't tell, the hash can.
 
 ## What to check before recording
 
-- [ ] `genuine.pdf` shows **Genuine** when dropped on the live `/verify` page
-- [ ] `tampered.pdf` shows **Modified**
+- [ ] `genuine.pdf` shows **Real** when dropped on the live `/verify` page
+- [ ] `tampered.pdf` shows **Edited**
 - [ ] `forged.pdf` shows **Not found**
 - [ ] Scanning the QR on `genuine.pdf` with a phone opens the right `/verify/RP-…` page
-- [ ] A revoked certificate shows **Revoked** with the date and reason
+- [ ] A revoked certificate shows **Cancelled** with the date and reason

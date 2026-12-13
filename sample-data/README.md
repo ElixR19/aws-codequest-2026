@@ -7,7 +7,7 @@
 | `events.json` | 2 events in the exact `POST /issuer/events` body shape (PLAN §6). |
 
 `@example.com` addresses can't receive mail, so their certificates are issued with
-`emailStatus: FAILED` ("Email not sent (SES sandbox)"), which is expected.
+`emailStatus: FAILED` (shown as "Not emailed"), which is expected while SES is in sandbox mode.
 
 ## Live email rows (not committed)
 

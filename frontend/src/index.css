@@ -252,32 +252,8 @@ tr.row-bad td { background: #fdeef3; }
 .lens-layer { position: absolute; inset: 0; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
 .lens-paper { background: #fbfbf9; box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.04); color: var(--ink); }
 .lens-paper::before { content: ''; position: absolute; inset: 9px; border: 1px solid #e8e2d6; border-radius: 13px; pointer-events: none; }
-/* Cursor glow: follows the cursor page-wide; full inside the certificate, softer outside */
-.cursor-glow {
-  position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none;
-  width: 300px; aspect-ratio: 1; border-radius: 50%;
-  mix-blend-mode: multiply; will-change: transform;
-  transition: width 0.6s var(--ease);
-}
-.cursor-glow::before, .cursor-glow::after {
-  content: ''; position: absolute; inset: 0; border-radius: 50%;
-  transition: opacity 0.6s var(--ease);
-}
-/* Inside the certificate: strong halo around the lens */
-.cursor-glow::before {
-  background: radial-gradient(circle closest-side, rgba(226, 98, 43, 0.95) 0%, rgba(226, 98, 43, 0.55) 55%, rgba(226, 98, 43, 0) 100%);
-}
-/* Outside: a clean, saturated orange halo with a smooth falloff */
-.cursor-glow::after {
-  opacity: 0;
-  background: radial-gradient(circle closest-side,
-    rgba(255, 106, 19, 0.6) 0%, rgba(255, 106, 19, 0.46) 22%, rgba(255, 106, 19, 0.24) 50%,
-    rgba(255, 106, 19, 0.08) 75%, rgba(255, 106, 19, 0) 100%);
-}
-.cursor-glow[data-state='rest'] { width: 222px; }
-.cursor-glow[data-state='out'] { width: 210px; }
-.cursor-glow[data-state='out']::before { opacity: 0; }
-.cursor-glow[data-state='out']::after { opacity: 1; }
+/* Cursor glow: a canvas that follows the cursor page-wide and leaves a fading orange trail */
+.cursor-glow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 5; pointer-events: none; mix-blend-mode: multiply; }
 .lens-xray { background: #121212; color: #f2f2ee; clip-path: circle(var(--lr) at var(--lx) var(--ly)); }
 .lens-xray .lp-accent { color: var(--accent); }
 .lp-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 11px; position: relative; }

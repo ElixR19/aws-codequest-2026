@@ -8,58 +8,136 @@ import { Tile } from './tiles'
 const REST = { x: 0.3, y: 0.5 }
 const REST_R = 66
 const ACTIVE_R = 104
+// Glow head size and strength per state
+type GlowState = 'in' | 'out' | 'rest'
+const GLOW: Record<GlowState, { r: number; a: number }> = {
+  in: { r: 150, a: 0.95 },
+  out: { r: 100, a: 0.6 },
+  rest: { r: 111, a: 0.9 },
+}
+const TRAIL_LIFE = 850 // ms the residue takes to fade
+const TRAIL_MAX = 320
 // 5 x 5 QR-like pattern; 0 = empty cell
 const QR = [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0]
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 
+interface Dot { x: number; y: number; r: number; a: number; t: number }
+
+// Soft orange blob drawn once, then stamped along the cursor path.
+function makeStamp(): HTMLCanvasElement {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const g = c.getContext('2d')
+  if (g) {
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128)
+    gr.addColorStop(0, 'rgba(242, 102, 28, 1)')
+    gr.addColorStop(0.32, 'rgba(242, 102, 28, 0.8)')
+    gr.addColorStop(0.58, 'rgba(242, 102, 28, 0.38)')
+    gr.addColorStop(0.82, 'rgba(242, 102, 28, 0.1)')
+    gr.addColorStop(1, 'rgba(242, 102, 28, 0)')
+    g.fillStyle = gr
+    g.fillRect(0, 0, 256, 256)
+  }
+  return c
+}
+
 export function ProofLens() {
   const ref = useRef<HTMLDivElement>(null)
-  const glowRef = useRef<HTMLDivElement>(null)
+  const glowRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const el = ref.current
-    const glow = glowRef.current
-    if (!el || !glow) return
+    const canvas = glowRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!el || !canvas || !ctx) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    // Lens circle in fractions of the certificate; glow in viewport pixels.
+    const stamp = makeStamp()
+    // Lens circle in fractions of the certificate; glow head and trail in viewport pixels.
     const lens = { ...REST, r: REST_R }
     const lensT = { ...lens }
-    const g = { x: 0, y: 0 }
-    const gT = { x: 0, y: 0 }
+    const head = { x: 0, y: 0, r: GLOW.rest.r, a: GLOW.rest.a }
+    const headT = { ...head }
+    const trail: Dot[] = []
+    let last: { x: number; y: number } | null = null
+    let state: GlowState = 'rest'
     let pointer: { x: number; y: number } | null = null
     let raf = 0
 
-    const paint = () => {
+    const fit = () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+    const blob = (x: number, y: number, r: number, a: number) => {
+      ctx.globalAlpha = a
+      ctx.drawImage(stamp, x - r, y - r, r * 2, r * 2)
+    }
+    const draw = (now: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift()
+      for (const d of trail) {
+        const k = 1 - (now - d.t) / TRAIL_LIFE
+        blob(d.x, d.y, d.r * (0.7 + 0.3 * k), d.a * 0.42 * k * k)
+      }
+      blob(head.x, head.y, head.r, head.a)
+      ctx.globalAlpha = 1
+    }
+    const paintLens = () => {
       el.style.setProperty('--lx', `${lens.x * 100}%`)
       el.style.setProperty('--ly', `${lens.y * 100}%`)
       el.style.setProperty('--lr', `${lens.r}px`)
-      glow.style.transform = `translate3d(${g.x}px, ${g.y}px, 0) translate(-50%, -50%)`
     }
-    const tick = () => {
+    // Leave residue along the path the glow head travelled.
+    const emit = (now: number) => {
+      if (state === 'rest' || reduce) {
+        last = null
+        return
+      }
+      if (!last) {
+        last = { x: head.x, y: head.y }
+        return
+      }
+      const dx = head.x - last.x
+      const dy = head.y - last.y
+      const dist = Math.hypot(dx, dy)
+      const step = Math.max(6, head.r * 0.16)
+      if (dist < step) return
+      const n = Math.floor(dist / step)
+      for (let i = 1; i <= n; i++) {
+        trail.push({ x: last.x + (dx * i) / n, y: last.y + (dy * i) / n, r: head.r, a: head.a, t: now })
+      }
+      if (trail.length > TRAIL_MAX) trail.splice(0, trail.length - TRAIL_MAX)
+      last = { x: head.x, y: head.y }
+    }
+    const tick = (now: number) => {
       lens.x += (lensT.x - lens.x) * 0.14
       lens.y += (lensT.y - lens.y) * 0.14
       lens.r += (lensT.r - lens.r) * 0.12
-      g.x += (gT.x - g.x) * 0.16
-      g.y += (gT.y - g.y) * 0.16
-      paint()
+      head.x += (headT.x - head.x) * 0.16
+      head.y += (headT.y - head.y) * 0.16
+      head.r += (headT.r - head.r) * 0.1
+      head.a += (headT.a - head.a) * 0.1
+      emit(now)
+      paintLens()
+      draw(now)
       const left =
         Math.abs(lensT.x - lens.x) + Math.abs(lensT.y - lens.y) + Math.abs(lensT.r - lens.r) / 100 +
-        (Math.abs(gT.x - g.x) + Math.abs(gT.y - g.y)) / 500
-      raf = left > 0.0008 ? requestAnimationFrame(tick) : 0
+        (Math.abs(headT.x - head.x) + Math.abs(headT.y - head.y) + Math.abs(headT.r - head.r)) / 500 +
+        Math.abs(headT.a - head.a)
+      raf = left > 0.0008 || trail.length > 0 ? requestAnimationFrame(tick) : 0
     }
     const go = () => {
       if (reduce) {
         Object.assign(lens, lensT)
-        Object.assign(g, gT)
-        paint()
+        Object.assign(head, headT)
+        paintLens()
+        draw(performance.now())
       } else if (!raf) {
         raf = requestAnimationFrame(tick)
       }
     }
-    // Inside the certificate: the full lens. Outside: the lens closes and a softer glow keeps following the cursor.
-    const aim = (snapGlow: boolean) => {
+    // Inside the certificate: the full lens and a strong glow. Outside: the lens closes, a softer glow follows.
+    const aim = (snap: boolean) => {
       const b = el.getBoundingClientRect()
-      let state = 'rest'
       if (pointer) {
         const rx = (pointer.x - b.left) / b.width
         const ry = (pointer.y - b.top) / b.height
@@ -68,40 +146,56 @@ export function ProofLens() {
         lensT.x = clamp01(rx)
         lensT.y = clamp01(ry)
         lensT.r = inside ? ACTIVE_R : 0
-        gT.x = pointer.x
-        gT.y = pointer.y
+        headT.x = pointer.x
+        headT.y = pointer.y
       } else {
+        state = 'rest'
         Object.assign(lensT, REST, { r: REST_R })
-        gT.x = b.left + REST.x * b.width
-        gT.y = b.top + REST.y * b.height
+        headT.x = b.left + REST.x * b.width
+        headT.y = b.top + REST.y * b.height
       }
-      glow.dataset.state = state
-      if (snapGlow) Object.assign(g, gT)
+      headT.r = GLOW[state].r
+      headT.a = GLOW[state].a
+      if (snap) {
+        head.x = headT.x
+        head.y = headT.y
+      }
       go()
     }
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return
+      // On first entry, jump to the cursor rather than streak across from the resting spot.
+      const entering = pointer === null
       pointer = { x: e.clientX, y: e.clientY }
-      aim(false)
+      if (entering) last = null
+      aim(entering)
     }
     const onLeavePage = () => {
       pointer = null
       aim(false)
     }
     const onScroll = () => aim(!pointer)
+    const onResize = () => {
+      fit()
+      aim(!pointer)
+      draw(performance.now())
+    }
 
+    fit()
     aim(true)
-    paint()
+    Object.assign(head, headT)
+    paintLens()
+    draw(performance.now())
     const root = document.documentElement
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize)
     root.addEventListener('mouseleave', onLeavePage)
     return () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       root.removeEventListener('mouseleave', onLeavePage)
       cancelAnimationFrame(raf)
     }
@@ -109,7 +203,7 @@ export function ProofLens() {
 
   return (
     <div className="lens" ref={ref} role="img" aria-label="Sample certificate. Under the lens: its SHA-256 fingerprint and AWS KMS signature, holder shown by initials only.">
-      {createPortal(<div className="cursor-glow" ref={glowRef} aria-hidden="true" />, document.body)}
+      {createPortal(<canvas className="cursor-glow" ref={glowRef} aria-hidden="true" />, document.body)}
       <div className="lens-layer lens-paper" aria-hidden="true">
         <div className="lp-top">
           <span>KIIT Coding Club</span>

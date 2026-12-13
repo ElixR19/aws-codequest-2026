@@ -1,11 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Tile } from './tiles'
 
 // A cursor-following lens over a sample certificate. Inside the lens you see the
 // signed proof behind the paper. Sample data is made up.
+// On touch screens there is no cursor: a button reveals the whole proof instead.
 
-const REST = { x: 0.3, y: 0.5 }
+// At rest the lens sits over the corner seal, so the sample name stays readable.
+const REST = { x: 0.89, y: 0.83 }
 const REST_R = 66
 const ACTIVE_R = 104
 // Glow head size and strength per state
@@ -25,12 +27,20 @@ interface Dot { x: number; y: number; r: number; a: number; t: number }
 
 const ORANGE = 'rgb(255, 132, 64)'
 const CHUNK = 5 // trail points per stroke segment
+// Points further apart than this belong to separate strokes (never bridge a jump with a beam).
+const GAP = 48
+
+const isTouch = () =>
+  typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
 export function ProofLens() {
   const ref = useRef<HTMLDivElement>(null)
   const glowRef = useRef<HTMLCanvasElement>(null)
+  const [touch] = useState(isTouch)
+  const [revealed, setRevealed] = useState(false)
 
   useEffect(() => {
+    if (touch) return
     const el = ref.current
     const canvas = glowRef.current
     const ctx = canvas?.getContext('2d')
@@ -59,17 +69,27 @@ export function ProofLens() {
       ctx.fillStyle = ORANGE
       ctx.lineJoin = 'round'
       ctx.lineCap = 'butt'
-      const pts = [...trail, { x: head.x, y: head.y, r: head.r, a: head.a, t: now }]
-      for (let i = 0; i + 1 < pts.length; i += CHUNK) {
-        const seg = pts.slice(i, Math.min(i + CHUNK + 1, pts.length))
-        const mid = seg[Math.floor(seg.length / 2)]
-        const k = Math.max(0, 1 - (now - mid.t) / TRAIL_LIFE)
-        ctx.globalAlpha = mid.a * 0.7 * k
-        ctx.lineWidth = mid.r * 1.05 * (0.45 + 0.55 * k)
-        ctx.beginPath()
-        ctx.moveTo(seg[0].x, seg[0].y)
-        for (let j = 1; j < seg.length; j++) ctx.lineTo(seg[j].x, seg[j].y)
-        ctx.stroke()
+      // The head joins the trail only while it follows the cursor; gliding back to rest leaves no line.
+      const pts: Dot[] = state === 'rest' ? [...trail] : [...trail, { x: head.x, y: head.y, r: head.r, a: head.a, t: now }]
+      const strokes: Dot[][] = []
+      for (const p of pts) {
+        const cur = strokes[strokes.length - 1]
+        const prev = cur?.[cur.length - 1]
+        if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) > GAP) strokes.push([p])
+        else cur.push(p)
+      }
+      for (const stroke of strokes) {
+        for (let i = 0; i + 1 < stroke.length; i += CHUNK) {
+          const seg = stroke.slice(i, Math.min(i + CHUNK + 1, stroke.length))
+          const mid = seg[Math.floor(seg.length / 2)]
+          const k = Math.max(0, 1 - (now - mid.t) / TRAIL_LIFE)
+          ctx.globalAlpha = mid.a * 0.7 * k
+          ctx.lineWidth = mid.r * 1.05 * (0.45 + 0.55 * k)
+          ctx.beginPath()
+          ctx.moveTo(seg[0].x, seg[0].y)
+          for (let j = 1; j < seg.length; j++) ctx.lineTo(seg[j].x, seg[j].y)
+          ctx.stroke()
+        }
       }
       ctx.globalAlpha = head.a
       ctx.beginPath()
@@ -168,8 +188,14 @@ export function ProofLens() {
       aim(entering)
     }
     const onLeavePage = () => {
+      if (!pointer) return
       pointer = null
+      last = null
       aim(false)
+    }
+    // mouseleave on <html> is unreliable when the cursor exits over the browser's tab bar or the taskbar.
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) onLeavePage()
     }
     const onScroll = () => aim(!pointer)
     const onResize = () => {
@@ -188,18 +214,29 @@ export function ProofLens() {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
     root.addEventListener('mouseleave', onLeavePage)
+    document.addEventListener('mouseout', onOut)
+    window.addEventListener('blur', onLeavePage)
     return () => {
+      document.removeEventListener('mouseout', onOut)
+      window.removeEventListener('blur', onLeavePage)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       root.removeEventListener('mouseleave', onLeavePage)
       cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [touch])
 
   return (
-    <div className="lens" ref={ref} role="img" aria-label="Sample certificate. Under the lens: its SHA-256 fingerprint and AWS KMS signature, holder shown by initials only.">
-      {createPortal(<canvas className="cursor-glow" ref={glowRef} aria-hidden="true" />, document.body)}
+    <>
+    <div
+      className={`lens${touch ? ' lens-touch' : ''}${revealed ? ' revealed' : ''}`}
+      ref={ref}
+      role="img"
+      aria-label="Sample certificate. Under the lens: its SHA-256 fingerprint and AWS KMS signature, holder shown by initials only."
+      onClick={touch ? () => setRevealed((r) => !r) : undefined}
+    >
+      {!touch && createPortal(<canvas className="cursor-glow" ref={glowRef} aria-hidden="true" />, document.body)}
       <div className="lens-layer lens-paper" aria-hidden="true">
         <div className="lp-top">
           <span>KIIT Coding Club</span>
@@ -242,5 +279,11 @@ export function ProofLens() {
         </div>
       </div>
     </div>
+    {touch && (
+      <button type="button" className="btn btn-sm lens-toggle" aria-pressed={revealed} onClick={() => setRevealed((r) => !r)}>
+        {revealed ? 'Show the certificate' : 'Show the signed proof'}
+      </button>
+    )}
+    </>
   )
 }

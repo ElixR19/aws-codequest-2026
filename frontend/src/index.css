@@ -71,9 +71,8 @@ code, .mono { font-family: var(--mono); }
 .topbar-inner { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
 .brand:hover { color: var(--ink); }
-.brand-mark { display: grid; grid-template-columns: repeat(2, 11px); grid-template-rows: repeat(2, 11px); gap: 2px; transition: transform 0.6s var(--ease); }
-.brand-mark i { border-radius: 3px; }
-.brand:hover .brand-mark { transform: rotate(90deg); }
+.brand-mark { display: block; flex: none; transition: transform 0.6s var(--ease); }
+.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.08); }
 .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .container { max-width: 1200px; margin: 0 auto; padding: 8px 20px 64px; }
 .narrow { max-width: 600px; margin: 0 auto; padding: 24px 16px 64px; }
@@ -269,6 +268,14 @@ tr.row-bad td { background: #fdeef3; }
 .lp-qr i { background: var(--ink); border-radius: 2px; }
 .lp-qr i.o { background: transparent; }
 .lens-hint { font-size: 12px; color: var(--muted); }
+/* Touch screens: no cursor, so a button (or a tap on the card) reveals the whole proof */
+.lens-touch { cursor: pointer; }
+.lens-touch .lens-xray { clip-path: circle(0px at 50% 50%); transition: clip-path 0.7s var(--ease); }
+.lens-touch.revealed .lens-xray { clip-path: circle(75% at 50% 50%); }
+.lens-toggle { margin-top: 2px; }
+@media (hover: none) and (pointer: coarse) {
+  .lens-hint { display: none; }
+}
 
 /* Landing: verdicts */
 .verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }

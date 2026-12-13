@@ -25,12 +25,16 @@ export function TopBar({ right }: { right?: ReactNode }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link to="/" className="brand" aria-label="Real Paper home">
-          <span className="brand-mark" aria-hidden="true">
-            <i style={{ background: '#FF4F8B' }} />
-            <i style={{ background: '#FF6A13' }} />
-            <i style={{ background: '#1A73FF' }} />
-            <i style={{ background: '#6BE45A' }} />
-          </span>
+          {/* A mini certificate: white paper, colour lines, a green verified seal */}
+          <svg className="brand-mark" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="1.5" y="3.5" width="21" height="16" rx="3" fill="#fff" stroke="#111" strokeWidth="1.5"/>
+            <rect x="5" y="7.2" width="9.5" height="2.2" rx="1.1" fill="#1A73FF"/>
+            <rect x="5" y="11.2" width="6.5" height="1.7" rx="0.85" fill="#FF4F8B"/>
+            <rect x="5" y="14.4" width="5" height="1.7" rx="0.85" fill="#FF6A13"/>
+            <path d="M15.3 17.2v5.3l1.7-1.2 1.7 1.2v-5.3z" fill="#FF6A13" stroke="#111" strokeWidth="1" strokeLinejoin="round"/>
+            <circle cx="17" cy="14.6" r="3.5" fill="#6BE45A" stroke="#111" strokeWidth="1.2"/>
+            <path d="M15.4 14.7l1.1 1.1 2.1-2.2" fill="none" stroke="#111" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
           Real Paper
         </Link>
         <div className="topbar-right">{right}</div>

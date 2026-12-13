@@ -192,7 +192,7 @@ function IssuePanel({ eventId, onIssued }: { eventId: string; onIssued: () => vo
         <>
           <p className="small">
             <b>{fileName}</b> · {valid.length} ready
-            {invalid.length > 0 && <span style={{ color: '#991b1b' }}> · {invalid.length} with problems (they'll be skipped)</span>}
+            {invalid.length > 0 && <span className="bad-text"> · {invalid.length} with problems (they'll be skipped)</span>}
           </p>
           <div className="table-wrap" style={{ maxHeight: 280, overflowY: 'auto', border: '1px solid var(--line)', borderRadius: 10 }}>
             <table className="t">
@@ -205,7 +205,7 @@ function IssuePanel({ eventId, onIssued }: { eventId: string; onIssued: () => vo
                     <td className="muted">{r.line}</td>
                     <td>{r.name || <span className="muted">(empty)</span>}</td>
                     <td>{r.email || <span className="muted">none</span>}</td>
-                    <td className="small">{r.error ? <span style={{ color: '#991b1b' }}>{r.error}</span> : <span style={{ color: '#166534' }}>OK</span>}</td>
+                    <td className="small">{r.error ? <span className="bad-text">{r.error}</span> : <span className="ok-text">OK</span>}</td>
                   </tr>
                 ))}
               </tbody>

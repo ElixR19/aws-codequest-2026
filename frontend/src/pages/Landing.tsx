@@ -54,12 +54,13 @@ export default function Landing() {
       <TopBar right={<Link className="btn btn-sm" to="/login">Issuer sign in</Link>} />
       <main className="container stack" style={{ gap: 56 }}>
         <section className="hero">
-          <span className="hero-ghost" aria-hidden="true">REAL PAPER</span>
+          <div className="hero-side">
+            <ProofLens />
+            <p className="lens-hint">Move over the certificate to see the proof under it</p>
+          </div>
           <div className="hero-copy">
-            <p className="pill-note">Certificates signed with AWS KMS</p>
-            <h1>
-              Is this certificate real? <span className="dim">Know in one second.</span>
-            </h1>
+            <h1>Real Paper</h1>
+            <p className="byline">Is this certificate real? Know in one second.</p>
             <p className="lead">
               Scan the QR code or drop the PDF. Real Paper checks it against a record the issuer signed, and tells you if
               it was changed or withdrawn.
@@ -76,18 +77,13 @@ export default function Landing() {
                   setErr(null)
                 }}
               />
-              <button className="btn btn-primary btn-arrowed">
-                Verify a certificate
-                <span className="arrow-dot light"><ArrowIcon /></span>
+              <button className="btn btn-primary">
+                Verify
+                <span className="arrow-dot"><ArrowIcon /></span>
               </button>
             </form>
             {err && <p className="field-error">{err}</p>}
             <p className="small muted">No sign-up. Your PDF is checked on your device and never uploaded.</p>
-          </div>
-
-          <div className="hero-side">
-            <ProofLens />
-            <p className="lens-hint">Move over the certificate to see the proof under it.</p>
           </div>
         </section>
 
@@ -96,10 +92,10 @@ export default function Landing() {
             <p className="eyebrow">Four possible answers</p>
           </div>
           <div className="verdicts">
-            <Verdict color="green" glyph="check" title="Genuine" text="Matches the signed record" />
-            <Verdict color="orange" glyph="split" title="Modified" text="The file was changed" />
-            <Verdict color="pink" glyph="slash" title="Revoked" text="Withdrawn by the issuer" />
-            <Verdict color="purple" glyph="ring" title="Not found" text="Never issued" />
+            <Verdict n={1} color="green" glyph="check" title="Genuine" text="Matches the signed record" />
+            <Verdict n={2} color="orange" glyph="split" title="Modified" text="The file was changed" />
+            <Verdict n={3} color="pink" glyph="slash" title="Revoked" text="Withdrawn by the issuer" />
+            <Verdict n={4} color="purple" glyph="ring" title="Not found" text="Never issued" />
           </div>
         </section>
 
@@ -142,10 +138,10 @@ export default function Landing() {
   )
 }
 
-function Verdict({ color, glyph, title, text }: { color: TileColor; glyph: Glyph; title: string; text: string }) {
+function Verdict({ n, color, glyph, title, text }: { n: number; color: TileColor; glyph: Glyph; title: string; text: string }) {
   return (
-    <div className="verdict">
-      <Tile color={color} glyph={glyph} size={46} />
+    <div className="verdict" data-n={n}>
+      <Tile color={color} glyph={glyph} size={44} />
       <div>
         <p className="verdict-title">{title}</p>
         <p className="small muted">{text}</p>

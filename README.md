@@ -6,10 +6,10 @@
 
 | | |
 |---|---|
-| **Live app** | _TODO (Frontend): Amplify URL_ |
+| **Live app** | _TODO (Max): Amplify URL_ |
 | **Verify page** | _TODO: `<amplify-url>/verify`_ |
 | **Demo video** | _TODO (Aditya)_ |
-| **AWS video** | _TODO (Backend)_ |
+| **AWS video** | _TODO (Yuvakshi)_ |
 | **Test login** | Given in the submission form only (never committed) |
 
 ---
@@ -69,7 +69,7 @@ PLAN.md       the team contract: API, tables, signing flow
 ### Prerequisites
 Node 22+, Python 3.12, AWS CLI v2, AWS SAM CLI, and an AWS profile `codequest` in `ap-south-1` (`aws login --profile codequest`).
 
-### Backend (owner: Backend)
+### Backend (owner: Yuvakshi)
 _TODO: build the reportlab layer, then `sam build` and `sam deploy`. List the stack outputs and how to create an issuer user._
 
 ```powershell
@@ -78,7 +78,7 @@ pip install --platform manylinux2014_x86_64 --only-binary=:all: --python-version
 cd backend; sam build; sam deploy --profile codequest
 ```
 
-### Frontend (owner: Frontend)
+### Frontend (owner: Max)
 _TODO: copy `.env.example` to `.env.local`, then `npm install` and `npm run dev`. Add the Amplify Hosting setup._
 
 ### Certificate generator (owner: Aditya)
@@ -110,8 +110,8 @@ React (Vite), Python 3.12, reportlab, AWS SAM, aws-amplify (JS auth library). AI
 
 | Name | Role |
 |---|---|
-| _TODO_ | Backend / AWS |
-| _TODO_ | Frontend |
+| Yuvakshi | Backend / AWS |
+| Max | Frontend |
 | Aditya | Certificate generator, email, demo, docs |
 
 ## Changelog

@@ -54,12 +54,12 @@ export default function Landing() {
       <TopBar right={<Link className="btn btn-sm" to="/login">Issuer sign in</Link>} />
       <main className="container stack" style={{ gap: 56 }}>
         <section className="hero">
-          <div className="hero-side">
-            <ProofLens />
-            <p className="lens-hint">Move over the certificate to see the proof under it</p>
-          </div>
           <div className="hero-copy">
-            <h1>Real Paper</h1>
+            <h1>
+              Real{' '}
+              <br />
+              Paper
+            </h1>
             <p className="byline">Is this certificate real? Know in one second.</p>
             <p className="lead">
               Scan the QR code or drop the PDF. Real Paper checks it against a record the issuer signed, and tells you if
@@ -84,6 +84,10 @@ export default function Landing() {
             </form>
             {err && <p className="field-error">{err}</p>}
             <p className="small muted">No sign-up. Your PDF is checked on your device and never uploaded.</p>
+          </div>
+          <div className="hero-side">
+            <ProofLens />
+            <p className="lens-hint">Move over the certificate to see the proof under it</p>
           </div>
         </section>
 

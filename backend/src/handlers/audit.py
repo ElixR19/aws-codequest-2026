@@ -2,13 +2,15 @@
 from boto3.dynamodb.conditions import Key
 
 from common import db
-from common.auth import require_issuer
+from common.auth import owned_event, require_issuer
 from common.http import api, ok, path_param
 
 
 def list_audit(event):
-    require_issuer(event)
-    r = db.audit().query(KeyConditionExpression=Key("eventId").eq(path_param(event, "eventId")),
+    user = require_issuer(event)
+    event_id = path_param(event, "eventId")
+    owned_event(event_id, user)
+    r = db.audit().query(KeyConditionExpression=Key("eventId").eq(event_id),
                          ScanIndexForward=False, Limit=200)
     return ok({"entries": [{"at": i.get("at"), "action": i.get("action"), "actor": i.get("actor"),
                             "certId": i.get("certId"), "reason": i.get("reason")}

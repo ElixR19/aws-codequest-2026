@@ -245,6 +245,7 @@ Resources:
       Handler: handlers.certificates.handler
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref CertsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref EventsTable }   # owner check
         - S3ReadPolicy: { BucketName: !Ref CertsBucket }
       Events:
         List:
@@ -260,6 +261,7 @@ Resources:
       Handler: handlers.revoke.handler
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref CertsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref EventsTable }   # owner check
         - DynamoDBCrudPolicy: { TableName: !Ref AuditTable }
       Events:
         Revoke:
@@ -272,6 +274,7 @@ Resources:
       Handler: handlers.audit.handler
       Policies:
         - DynamoDBReadPolicy: { TableName: !Ref AuditTable }
+        - DynamoDBReadPolicy: { TableName: !Ref EventsTable }   # owner check
       Events:
         List:
           Type: HttpApi

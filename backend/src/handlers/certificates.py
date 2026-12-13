@@ -7,8 +7,8 @@ from boto3.dynamodb.conditions import Key
 from botocore.config import Config
 
 from common import db
-from common.auth import require_issuer
-from common.http import ApiError, api, ok, path_param
+from common.auth import owned_cert, owned_event, require_issuer
+from common.http import api, ok, path_param
 
 _s3 = None
 
@@ -22,8 +22,9 @@ def s3():
 
 
 def list_certificates(event):
-    require_issuer(event)
+    user = require_issuer(event)
     event_id = path_param(event, "eventId")
+    owned_event(event_id, user)
     items, kwargs = [], {"IndexName": "byEvent", "ScanIndexForward": False,
                          "KeyConditionExpression": Key("eventId").eq(event_id)}
     while True:
@@ -40,11 +41,9 @@ def list_certificates(event):
 
 
 def download_url(event):
-    require_issuer(event)
+    user = require_issuer(event)
     cert_id = path_param(event, "certId")
-    item = db.certs().get_item(Key={"certId": cert_id}).get("Item")
-    if not item:
-        raise ApiError("NOT_FOUND", "certificate not found")
+    item = owned_cert(cert_id, user)
     url = s3().generate_presigned_url(
         "get_object", ExpiresIn=300,
         Params={"Bucket": os.environ["CERTS_BUCKET"], "Key": item["s3Key"],

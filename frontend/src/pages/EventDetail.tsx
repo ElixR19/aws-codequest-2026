@@ -50,7 +50,7 @@ function EventInner({ me }: { me: Me }) {
       total: list.length,
       revoked: list.filter((c) => c.status === 'REVOKED').length,
       sent: list.filter((c) => c.emailStatus === 'SENT').length,
-      notSent: list.filter((c) => c.emailStatus === 'FAILED').length,
+      notSent: list.filter((c) => c.emailStatus === 'FAILED' || c.emailStatus === 'SKIPPED').length,
     }
   }, [certs])
 
@@ -79,7 +79,7 @@ function EventInner({ me }: { me: Me }) {
         <div className="stat-grid">
           <div className="card stat"><p className="label">Issued</p><p className="value">{certs ? stats.total : '–'}</p></div>
           <div className="card stat"><p className="label">Emailed</p><p className="value">{certs ? stats.sent : '–'}</p></div>
-          <div className="card stat"><p className="label">Not emailed (SES sandbox)</p><p className="value">{certs ? stats.notSent : '–'}</p></div>
+          <div className="card stat"><p className="label">Not emailed</p><p className="value">{certs ? stats.notSent : '–'}</p></div>
           <div className="card stat"><p className="label">Revoked</p><p className="value">{certs ? stats.revoked : '–'}</p></div>
         </div>
 
